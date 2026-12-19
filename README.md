@@ -58,15 +58,15 @@ Run the tests with `node --test`.
 
 ## Publish on GitHub Pages (free)
 
-1. On github.com, create a new **public** repository, for example `mcq-practice`. Leave it empty: no README.
+1. On github.com, create a new **public** repository, for example `exam-prep`. Leave it empty: no README.
 2. Push this folder to it:
 
    ```bash
-   git remote add origin https://github.com/<your-username>/mcq-practice.git
+   git remote add origin https://github.com/<your-username>/exam-prep.git
    git push -u origin main
    ```
 
 3. On GitHub, open the repository's **Settings → Pages**. Under *Build and deployment*, choose **Deploy from a branch**, then branch **main** and folder **/ (root)**, then **Save**.
-4. After a minute or two the site is live at `https://<your-username>.github.io/mcq-practice/`. Share that link with your class.
+4. After a minute or two the site is live at `https://<your-username>.github.io/exam-prep/`. Share that link with your class.
 
 To update the site later, commit your changes and run `git push`. GitHub Pages refreshes within a few minutes.
