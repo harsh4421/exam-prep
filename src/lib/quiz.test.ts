@@ -1,10 +1,10 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { parseCSV, toQuestions, hashText, shuffleOptions, buildMock } = require('../lib.js');
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { parseCSV, toQuestions, hashText, shuffleOptions, buildMock, type Q } from './quiz';
 
 const HEADER = ['module', 'level', 'question', 'a', 'b', 'c', 'd', 'answer', 'explanation'];
 
-function makeQ(i, m, a = 1) {
+function makeQ(i: number, m: number, a = 1): Q {
   const q = 'Question number ' + i;
   return { key: hashText(q), m, d: 1, q, o: ['w' + i, 'x' + i, 'y' + i, 'z' + i], a, e: '' };
 }
@@ -83,13 +83,13 @@ test('shuffleOptions spreads answers', () => {
   for (const c of counts) assert.ok(c >= 60, 'counts ' + counts);
 });
 
-function subject(sizes) {
-  const qs = [];
+function subject(sizes: number[]) {
+  const qs: Q[] = [];
   let i = 0;
   sizes.forEach((n, k) => { for (let j = 0; j < n; j++) qs.push(makeQ(i++, k + 1)); });
   return qs;
 }
-const uniq = (qs) => new Set(qs.map((q) => q.key)).size;
+const uniq = (qs: Q[]) => new Set(qs.map((q) => q.key)).size;
 
 test('buildMock spreads across modules', () => {
   const mock = buildMock(subject([30, 30, 30, 30, 30]), 5, 0);
@@ -111,4 +111,13 @@ test('buildMock with small modules', () => {
   const tiny = buildMock(subject([7]), 1, 0);
   assert.equal(tiny.length, 7);
   assert.equal(uniq(tiny), 7);
+});
+
+import { readFileSync } from 'node:fs';
+test('real subject files load without errors', () => {
+  for (const [file, mods, n] of [['sepm.csv', 5, 504], ['ml.csv', 9, 498]] as const) {
+    const { questions, errors } = toQuestions(parseCSV(readFileSync(`public/subjects/${file}`, 'utf8')), mods);
+    assert.deepEqual(errors, []);
+    assert.equal(questions.length, n);
+  }
 });
