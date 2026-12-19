@@ -30,7 +30,8 @@
   }
 
   async function start() {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) { /* malformed %-escape: use it as typed */ }
     S = fresh(); SUBJ = null;
     if (!id) return notFound('No subject was chosen.');
     let list;
@@ -91,7 +92,10 @@
     if (!SUBJ) return;
     stats();
     document.querySelectorAll('#modeG button').forEach((b) => b.classList.toggle('on', b.dataset.m === S.mode));
-    document.querySelectorAll('#diffG button').forEach((b) => b.classList.toggle('on', +b.dataset.d === S.diff));
+    document.querySelectorAll('#diffG button').forEach((b) => {
+      b.classList.toggle('on', +b.dataset.d === S.diff);
+      b.disabled = S.mode === 'mock'; // a mock mixes all levels; switching away would throw the exam away
+    });
     $('fMod').value = S.mod;
     const st = $('stage');
     if (S.mode === 'mock') return renderMock(st);
@@ -187,7 +191,7 @@
     else if (b.id === 'next') { S.pos++; render(); $('stage').scrollIntoView({ block: 'start' }); }
   });
   $('modeG').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; S.pos = 0; S.picked = {}; if (S.mode === 'mock') S.mock = null; render(); });
-  $('diffG').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.diff = +b.dataset.d; S.pos = 0; if (S.mode === 'mock') S.mode = 'practice'; render(); });
+  $('diffG').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (S.mode === 'mock') return; S.diff = +b.dataset.d; S.pos = 0; render(); });
   $('fMod').addEventListener('change', (e) => { S.mod = +e.target.value; S.pos = 0; if (S.mode === 'mock') S.mock = null; render(); });
   $('shuf').addEventListener('click', () => { if (S.mode === 'mock') S.mock = null; else { S.order = shuffle(Q.map((q) => q.key)); S.pos = 0; S.picked = {}; } render(); });
   $('reset').addEventListener('click', () => { store = {}; try { localStorage.removeItem(storeKey); } catch (e) { /* ignore */ } S.picked = {}; render(); });
