@@ -6,6 +6,8 @@ import { loadAnswers, loadSite, localDay } from '../../lib/storage';
 import { subjectStats } from '../../lib/stats';
 import SubjectCard from './SubjectCard';
 import StudyStatus from './StudyStatus';
+import ContinueCard from './ContinueCard';
+import { continueTarget } from './continue';
 
 export default function Home() {
   const { status, subjects } = useSubjects();
@@ -13,6 +15,7 @@ export default function Home() {
   const site = loadSite();
   const today = localDay();
   const streak = site.streak.lastDay === today || site.streak.lastDay === localDay(new Date(Date.now() - 864e5)) ? site.streak.count : 0;
+  const cont = status === 'ok' ? continueTarget(subjects) : null;
   const answeredToday = site.daily.day === today ? site.daily.answered : 0;
 
   return (
@@ -36,6 +39,7 @@ export default function Home() {
 
       <section aria-labelledby="subjects-h">
         <h2 id="subjects-h" className="sr-only">Subjects</h2>
+        {cont && <ContinueCard target={cont} />}
         {status === 'error' && <p className="rounded-2xl border border-bad/40 bg-surface p-5 text-bad">Subjects couldn’t load. Check your connection and refresh the page.</p>}
         <div className="grid gap-5 sm:grid-cols-2">
           {status === 'loading' && [0, 1].map((i) => <Skeleton key={i} className="h-64" />)}
