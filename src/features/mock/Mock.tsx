@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import Skeleton from '../../components/Skeleton';
 import Swipe from '../../components/Swipe';
+import HoldButton from '../../components/ui/HoldButton';
+import { LoadingLine } from '../../components/ui/Loaders';
+import StarBorder from '../../components/ui/StarBorder';
 import { useSubject, type Subject } from '../../lib/data';
 import type { Q } from '../../lib/quiz';
 import { saveV2 } from '../../lib/storage';
@@ -17,7 +20,7 @@ import { useMock } from './useMock';
 export default function Mock() {
   const { id = '' } = useParams();
   const { status, subject, questions } = useSubject(id);
-  if (status === 'loading') return <div className="grid gap-5 pt-6"><Skeleton className="h-24" /><Skeleton className="h-96" /></div>;
+  if (status === 'loading') return <div className="grid gap-2 pt-6"><LoadingLine label="Getting your mock exam ready" /><Skeleton className="h-24" /><Skeleton className="h-96" /></div>;
   if (status === 'notfound') return <NotFound message={`There is no subject called “${id}”.`} />;
   if (status === 'error' || !subject) return <NotFound message="The questions couldn’t load. Check your connection and refresh the page." />;
   return <MockView key={subject.id} subject={subject} questions={questions} />;
@@ -99,7 +102,7 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
                 {subject.modules.map((n, i) => <option key={i} value={i + 1}>{i + 1}. {n}</option>)}
               </select>
             </label>
-            <button type="button" onClick={() => m.start(mod)} disabled={!pool} className="mt-6 h-14 w-full rounded-2xl bg-accent text-lg font-semibold text-accent-ink disabled:opacity-40">Start mock exam</button>
+            <StarBorder className="mt-6 w-full rounded-2xl"><button type="button" onClick={() => m.start(mod)} disabled={!pool} className="h-14 w-full rounded-2xl bg-accent text-lg font-semibold text-accent-ink disabled:opacity-40">Start mock exam</button></StarBorder>
           </section>
           {m.history.length ? <History mocks={m.history} /> : (
             <section className="rounded-3xl border border-dashed border-line p-6 text-muted sm:p-8">
@@ -131,7 +134,11 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
           {timer}
         </span>
         <span className="text-sm text-muted"><span className="font-semibold text-text tabular-nums">{answered}/{s.ids.length}</span> answered</span>
-        <button type="button" onClick={() => (missing || s.flags.length ? setConfirm(true) : m.submit())} className="ml-auto h-11 rounded-xl bg-accent px-4 font-semibold text-accent-ink">Submit</button>
+        {missing || s.flags.length ? (
+          <button type="button" onClick={() => setConfirm(true)} className="ml-auto h-11 rounded-xl bg-accent px-4 font-semibold text-accent-ink">Submit</button>
+        ) : (
+          <HoldButton onComplete={m.submit} className="ml-auto h-11 rounded-xl bg-accent px-4 font-semibold text-accent-ink">Hold to submit</HoldButton>
+        )}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">

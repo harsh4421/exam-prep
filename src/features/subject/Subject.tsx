@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import CountUp from '../../components/ui/CountUp';
 import Swipe from '../../components/Swipe';
 import Skeleton from '../../components/Skeleton';
+import { LoadingLine } from '../../components/ui/Loaders';
 import { useSite, useSubject } from '../../lib/data';
 import { shuffle, type Q } from '../../lib/quiz';
 import { loadAnswers, loadV2, recordActivity, resetSubject, saveAnswer, saveSite, saveV2, toggleBookmark, type Answers } from '../../lib/storage';
@@ -43,6 +44,7 @@ export default function Subject() {
 function SubjectSkeleton() {
   return (
     <div className="grid gap-5 pt-6">
+      <LoadingLine label="Loading questions" />
       <Skeleton className="h-24" />
       <Skeleton className="h-12" />
       <Skeleton className="h-96" />

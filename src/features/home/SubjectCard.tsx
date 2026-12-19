@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import SpotlightCard from '../../components/ui/SpotlightCard';
+import StarBorder from '../../components/ui/StarBorder';
 import ProgressRing from './ProgressRing';
 import type { Subject } from '../../lib/data';
 import type { Stats } from '../../lib/stats';
@@ -32,9 +33,11 @@ export default function SubjectCard({ subject, stats }: { subject: Subject; stat
             <dd className="font-display text-lg font-semibold tabular-nums">{stats?.accuracy != null ? `${stats.accuracy}%` : '—'}</dd>
           </div>
         </dl>
-        <span className="inline-flex h-12 items-center justify-center rounded-xl bg-accent font-semibold text-accent-ink transition-transform group-hover:-translate-y-0.5">
-          {stats?.attempted ? 'Keep practising' : 'Start practising'}
-        </span>
+        <StarBorder className="w-full rounded-xl">
+          <span className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-accent font-semibold text-accent-ink">
+            {stats?.attempted ? 'Keep practising' : 'Start practising'}
+          </span>
+        </StarBorder>
       </Link>
     </SpotlightCard>
   );

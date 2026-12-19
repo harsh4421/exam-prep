@@ -10,6 +10,7 @@ export type Site = {
   streak: { lastDay: string; count: number };
   daily: { day: string; answered: number; goal: number };
   lastSubject?: string;
+  activity?: Record<string, number>;
 };
 
 const MAX_MOCKS = 20;
@@ -79,11 +80,17 @@ export function loadSite(): Site {
     ...s,
     streak: s.streak && typeof s.streak.count === 'number' ? s.streak : { lastDay: '', count: 0 },
     daily: s.daily && typeof s.daily.answered === 'number' ? s.daily : { day: '', answered: 0, goal: DAILY_GOAL },
+    activity: s.activity && typeof s.activity === 'object' && !Array.isArray(s.activity) ? s.activity : {},
   };
 }
 
 export function saveSite(patch: Partial<Site>) {
   write('mcq:site', { ...loadSite(), ...patch });
+}
+
+function parseDay(day: string): Date {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d);
 }
 
 function dayBefore(day: string): string {
@@ -98,6 +105,11 @@ export function recordActivity(today: string = localDay()): Site {
     s.streak = { lastDay: today, count: s.streak.lastDay === dayBefore(today) ? s.streak.count + 1 : 1 };
   }
   s.daily = s.daily.day === today ? { ...s.daily, answered: s.daily.answered + 1 } : { day: today, answered: 1, goal: s.daily.goal || DAILY_GOAL };
+  // Per-day counts for the activity calendar; keep roughly the last 20 weeks.
+  const log = { ...s.activity, [today]: (s.activity?.[today] ?? 0) + 1 };
+  const base = parseDay(today);
+  for (const d of Object.keys(log)) if (parseDay(d) < new Date(base.getFullYear(), base.getMonth(), base.getDate() - 140)) delete log[d];
+  s.activity = log;
   write('mcq:site', s);
   return s;
 }
