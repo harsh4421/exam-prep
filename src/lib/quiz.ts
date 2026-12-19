@@ -47,28 +47,40 @@ export function hashText(s: string): string {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
+const ID = /^[0-9a-f]{8}$/;
+
+// Rows may start with an `id` column. With it, a question keeps its key (and so the student's progress and its option order)
+// when its wording is corrected. Without it, the key is the hash of the question text, as in the original site.
 export function toQuestions(rows: Rows, moduleCount: number): { questions: Q[]; errors: string[] } {
-  const questions: Q[] = [], errors: string[] = [], seen: Record<string, number> = {};
+  const questions: Q[] = [], errors: string[] = [], seenText: Record<string, number> = {}, seenId: Record<string, number> = {};
   const open = rows.openQuoteRow;
-  rows.slice(1).forEach((r, i) => {
+  const hasId = rows[0]?.[0]?.trim().toLowerCase() === 'id';
+  const width = hasId ? 10 : 9;
+  rows.slice(1).forEach((raw, i) => {
     const n = i + 2;
     if (open !== undefined && i + 1 >= open) {
       if (i + 1 === open) errors.push(`row ${n}: a quote (") opened here is never closed, so this row and everything after it was skipped`);
       return;
     }
-    if (r.length !== 9) { errors.push(`row ${n}: expected 9 columns, found ${r.length}`); return; }
-    const [mod, level, q, a, b, c, d, ans, e] = r.map((x) => x.trim());
+    if (raw.length !== width) { errors.push(`row ${n}: expected ${width} columns, found ${raw.length}`); return; }
+    const r = raw.map((x) => x.trim());
+    const id = hasId ? r.shift()!.toLowerCase() : '';
+    const [mod, level, q, a, b, c, d, ans, e] = r;
     const m = Number(mod);
     const dl = LEVELS[level.toLowerCase()];
     const ai = 'ABCD'.indexOf(ans.toUpperCase());
+    if (hasId && !id) { errors.push(`row ${n}: id is empty (run npm run data:ids to fill it in)`); return; }
+    if (hasId && !ID.test(id)) { errors.push(`row ${n}: id "${id}" must be 8 characters of 0-9 and a-f`); return; }
+    if (hasId && seenId[id]) { errors.push(`row ${n}: id "${id}" is already used in row ${seenId[id]}`); return; }
     if (!Number.isInteger(m) || m < 1 || m > moduleCount) { errors.push(`row ${n}: module "${mod}" is not between 1 and ${moduleCount}`); return; }
     if (!dl) { errors.push(`row ${n}: level "${level}" must be easy, medium or tough`); return; }
     if (ans.length !== 1 || ai < 0) { errors.push(`row ${n}: answer "${ans}" must be A, B, C or D`); return; }
     if (!q) { errors.push(`row ${n}: question is empty`); return; }
-    const key = hashText(q);
-    if (seen[key]) { errors.push(`row ${n}: duplicate of the question in row ${seen[key]}`); return; }
-    seen[key] = n;
-    questions.push({ key, m, d: dl, q, o: [a, b, c, d], a: ai, e });
+    const textKey = hashText(q);
+    if (seenText[textKey]) { errors.push(`row ${n}: duplicate of the question in row ${seenText[textKey]}`); return; }
+    seenText[textKey] = n;
+    if (hasId) seenId[id] = n;
+    questions.push({ key: hasId ? id : textKey, m, d: dl, q, o: [a, b, c, d], a: ai, e });
   });
   return { questions, errors };
 }
@@ -87,11 +99,18 @@ export function shuffle<T>(arr: T[], rand: () => number): T[] {
   return a;
 }
 
-// Stable per-question option order, seeded from the question's key.
+// Options that only make sense in last place, because they refer to the options before them.
+export const PINNED = /^(all|none) of (the above|these)\b/i;
+
+// Stable per-question option order, seeded from the question's key. Pinned options stay at the end, in their order.
+// Questions without pinned options shuffle exactly as they always have, so saved mock answers keep pointing at the same option.
 export function shuffleOptions(q: Q): Q {
   const rand = lcg(parseInt(q.key, 16));
   rand();
-  const p = shuffle([0, 1, 2, 3], rand);
+  const pinned = [0, 1, 2, 3].filter((i) => PINNED.test(q.o[i]));
+  const p = pinned.length
+    ? [...shuffle([0, 1, 2, 3].filter((i) => !pinned.includes(i)), rand), ...pinned]
+    : shuffle([0, 1, 2, 3], rand);
   return { ...q, o: p.map((x) => q.o[x]), a: p.indexOf(q.a) };
 }
 

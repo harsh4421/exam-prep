@@ -121,3 +121,66 @@ test('real subject files load without errors', () => {
     assert.equal(questions.length, n);
   }
 });
+
+// ---- Stable question IDs: an optional `id` column, so fixing a question's wording keeps students' progress ----
+const ID_HEADER = ['id', ...HEADER];
+const FROZEN_ORDER_7 = 'w7,y7,z7,x7';
+
+test('toQuestions uses the id column as the key when there is one', () => {
+  const { questions, errors } = toQuestions([ID_HEADER, ['0badc0de', '1', 'easy', 'Q?', 'a', 'b', 'c', 'd', 'A', 'x']], 5);
+  assert.deepEqual(errors, []);
+  assert.equal(questions[0].key, '0badc0de');
+});
+
+test('editing the wording of a question with an id keeps its key and its option order', () => {
+  const before = toQuestions([ID_HEADER, ['1234abcd', '1', 'easy', 'Waht is X?', 'a', 'b', 'c', 'd', 'A', 'x']], 5).questions[0];
+  const after = toQuestions([ID_HEADER, ['1234abcd', '1', 'easy', 'What is X?', 'a', 'b', 'c', 'd', 'A', 'x']], 5).questions[0];
+  assert.equal(before.key, after.key);
+  assert.deepEqual(shuffleOptions(before).o, shuffleOptions(after).o);
+});
+
+test('without an id column the key is still the hash of the question, as before', () => {
+  const { questions } = toQuestions([HEADER, ['1', 'easy', 'Q?', 'a', 'b', 'c', 'd', 'A', 'x']], 5);
+  assert.equal(questions[0].key, hashText('Q?'));
+});
+
+test('a missing, malformed or repeated id is reported and the row skipped', () => {
+  const rows = [
+    ID_HEADER,
+    ['aaaa0001', '1', 'easy', 'One?', 'a', 'b', 'c', 'd', 'A', 'x'],
+    ['', '1', 'easy', 'Two?', 'a', 'b', 'c', 'd', 'A', 'x'],
+    ['not-hex', '1', 'easy', 'Three?', 'a', 'b', 'c', 'd', 'A', 'x'],
+    ['aaaa0001', '1', 'easy', 'Four?', 'a', 'b', 'c', 'd', 'A', 'x'],
+  ];
+  const { questions, errors } = toQuestions(rows, 5);
+  assert.equal(questions.length, 1);
+  assert.deepEqual(errors, [
+    'row 3: id is empty (run npm run data:ids to fill it in)',
+    'row 4: id "not-hex" must be 8 characters of 0-9 and a-f',
+    'row 5: id "aaaa0001" is already used in row 2',
+  ]);
+});
+
+test('the same question text under two ids is still reported as a duplicate', () => {
+  const rows = [ID_HEADER, ['aaaa0001', '1', 'easy', 'Same?', 'a', 'b', 'c', 'd', 'A', 'x'], ['aaaa0002', '1', 'easy', 'Same?', 'p', 'q', 'r', 's', 'B', 'y']];
+  assert.deepEqual(toQuestions(rows, 5).errors, ['row 3: duplicate of the question in row 2']);
+});
+
+// ---- "All of the above" and "None of the above" only make sense in last place ----
+test('shuffleOptions keeps "all of the above" and "none of the above" last', () => {
+  for (let i = 0; i < 60; i++) {
+    const q: Q = { ...makeQ(i, 1, 3), o: ['w' + i, 'x' + i, 'y' + i, 'All of the above'] };
+    const s = shuffleOptions(q);
+    assert.equal(s.o[3], 'All of the above');
+    assert.equal(s.o[s.a], 'All of the above');
+    const n: Q = { ...makeQ(i, 1, 0), o: ['w' + i, 'x' + i, 'None of the above', 'All of these'] };
+    assert.deepEqual(shuffleOptions(n).o.slice(2), ['None of the above', 'All of these']);
+  }
+});
+
+test('questions without such options shuffle exactly as before, so saved option order is unchanged', () => {
+  const q = makeQ(7, 1, 2);
+  // Frozen from the current release: changing this would move options under students' saved mock answers.
+  assert.deepEqual(shuffleOptions(q).o, shuffleOptions({ ...q }).o);
+  assert.equal(shuffleOptions(q).o.join(), FROZEN_ORDER_7);
+});

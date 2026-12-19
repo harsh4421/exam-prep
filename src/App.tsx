@@ -1,4 +1,5 @@
 import { HashRouter, Route, Routes, useLocation } from 'react-router';
+import CrashScreen from './components/CrashScreen';
 import MotionPrefs from './components/MotionPrefs';
 import Aurora from './components/ui/Aurora';
 import FluxLines from './components/ui/FluxLines';
@@ -26,6 +27,7 @@ function Backdrop() {
 
 export default function App() {
   return (
+    <CrashScreen>
     <MotionPrefs>
       <Splash />
       <HashRouter>
@@ -45,5 +47,6 @@ export default function App() {
         <UpdateToast />
       </HashRouter>
     </MotionPrefs>
+    </CrashScreen>
   );
 }
