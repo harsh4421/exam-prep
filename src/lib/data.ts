@@ -75,3 +75,23 @@ export function useSite() {
   }, []);
   return site;
 }
+
+// Questions for several subjects at once (home page counts and progress rings).
+export function useQuestionsFor(subjects: Subject[]): Record<string, Q[]> {
+  const [map, setMap] = useState<Record<string, Q[]>>({});
+  const ids = subjects.map((s) => s.id).join('|');
+  useEffect(() => {
+    let live = true;
+    subjects.forEach((s) => {
+      getText('subjects/' + s.file)
+        .then((t) => {
+          const { questions } = toQuestions(parseCSV(t), s.modules.length);
+          if (live) setMap((m) => ({ ...m, [s.id]: questions }));
+        })
+        .catch(() => {});
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids]);
+  return map;
+}
