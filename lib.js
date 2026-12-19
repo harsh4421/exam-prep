@@ -4,25 +4,33 @@
   const LEVELS = { easy: 1, medium: 2, tough: 3 };
 
   // RFC 4180 CSV: quoted fields, "" escapes, embedded newlines, CRLF or LF, optional BOM.
+  // A quote opens a quoted field only at the start of a field; elsewhere it is plain text (as in Excel).
+  // If a quoted field is never closed, rows.openQuoteRow is the index of the row where it opened.
   function parseCSV(text) {
     if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
     const rows = [];
-    let row = [], field = '', quoted = false;
+    let row = [], field = '', quoted = false, atStart = true, openedAt = -1;
+    const endRow = () => {
+      row.push(field);
+      if (!(row.length === 1 && row[0] === '')) rows.push(row);
+      row = []; field = ''; atStart = true;
+    };
     for (let i = 0; i < text.length; i++) {
       const c = text[i];
       if (quoted) {
         if (c === '"') {
           if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
         } else field += c;
-      } else if (c === '"') quoted = true;
-      else if (c === ',') { row.push(field); field = ''; }
+      } else if (c === '"' && atStart) { quoted = true; atStart = false; openedAt = rows.length; }
+      else if (c === ',') { row.push(field); field = ''; atStart = true; }
       else if (c === '\n' || c === '\r') {
         if (c === '\r' && text[i + 1] === '\n') i++;
-        row.push(field); rows.push(row); row = []; field = '';
-      } else field += c;
+        endRow();
+      } else { field += c; atStart = false; }
     }
-    if (field !== '' || row.length) { row.push(field); rows.push(row); }
-    return rows.filter((r) => !(r.length === 1 && r[0] === ''));
+    if (field !== '' || row.length || quoted) endRow();
+    if (quoted) rows.openQuoteRow = openedAt;
+    return rows;
   }
 
   // 32-bit FNV-1a of the trimmed text, as 8 hex chars.
@@ -37,9 +45,14 @@
   }
 
   function toQuestions(rows, moduleCount) {
-    const questions = [], errors = [];
+    const questions = [], errors = [], seen = {};
+    const open = rows.openQuoteRow;
     rows.slice(1).forEach((r, i) => {
       const n = i + 2;
+      if (open !== undefined && i + 1 >= open) {
+        if (i + 1 === open) errors.push(`row ${n}: a quote (") opened here is never closed, so this row and everything after it was skipped`);
+        return;
+      }
       if (r.length !== 9) return errors.push(`row ${n}: expected 9 columns, found ${r.length}`);
       const [mod, level, q, a, b, c, d, ans, e] = r.map((x) => x.trim());
       const m = Number(mod);
@@ -49,7 +62,10 @@
       if (!dl) return errors.push(`row ${n}: level "${level}" must be easy, medium or tough`);
       if (ans.length !== 1 || ai < 0) return errors.push(`row ${n}: answer "${ans}" must be A, B, C or D`);
       if (!q) return errors.push(`row ${n}: question is empty`);
-      questions.push({ key: hashText(q), m, d: dl, q, o: [a, b, c, d], a: ai, e });
+      const key = hashText(q);
+      if (seen[key]) return errors.push(`row ${n}: duplicate of the question in row ${seen[key]}`);
+      seen[key] = n;
+      questions.push({ key, m, d: dl, q, o: [a, b, c, d], a: ai, e });
     });
     return { questions, errors };
   }

@@ -44,6 +44,25 @@ test('toQuestions skips bad rows', () => {
   for (const e of errors) assert.match(e, /row /);
 });
 
+test('parseCSV treats a quote inside an unquoted field as text', () => {
+  const rows = parseCSV('h\n1,easy,The 5" screen,a\n2,b\n');
+  assert.deepEqual(rows, [['h'], ['1', 'easy', 'The 5" screen', 'a'], ['2', 'b']]);
+});
+
+test('toQuestions reports a quote that is never closed', () => {
+  const csv = HEADER.join(',') + '\n1,easy,Q1,a,b,c,d,A,e\n1,easy,"Q2 never closed,a,b,c,d,A,e\n1,easy,Q3,a,b,c,d,A,e\n';
+  const { questions, errors } = toQuestions(parseCSV(csv), 5);
+  assert.equal(questions.length, 1);
+  assert.ok(errors.some((e) => /row 3: .*never closed/.test(e)), errors.join('|'));
+});
+
+test('toQuestions skips a duplicate question', () => {
+  const rows = [HEADER, ['1', 'easy', 'Same?', 'a', 'b', 'c', 'd', 'A', 'x'], ['2', 'easy', 'Same?', 'p', 'q', 'r', 's', 'B', 'y']];
+  const { questions, errors } = toQuestions(rows, 5);
+  assert.equal(questions.length, 1);
+  assert.deepEqual(errors, ['row 3: duplicate of the question in row 2']);
+});
+
 test('hashText is stable and trims', () => {
   assert.equal(hashText(' Hi '), hashText('Hi'));
   assert.match(hashText('Hi'), /^[0-9a-f]{8}$/);
