@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice quiz · MCQ practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="wrap">
+<div><a class="back" href="./">← All subjects</a>
+<h1 id="title">Loading…</h1>
+<p id="sub"></p></div>
+<div class="stats"><div><b id="sDone">0</b><span>attempted</span></div><div><b id="sAcc">–</b><span>accuracy</span></div><div><b id="sTot">–</b><span>questions</span></div></div>
+</div></header>
+<div class="bar" id="bar" hidden><div class="wrap">
+<div class="grp" id="modeG"><span>Mode</span><button data-m="practice" class="on">Practice</button><button data-m="mock">Mock exam (20)</button><button data-m="wrong">My mistakes</button></div>
+<div class="grp"><span>Module</span><select id="fMod" aria-label="Module"></select></div>
+<div class="grp" id="diffG"><span>Level</span><button data-d="0" class="on">All</button><button data-d="1">Easy</button><button data-d="2">Medium</button><button data-d="3">Tough</button></div>
+<div class="grp"><button id="shuf">Shuffle</button></div>
+</div></div>
+<main><div class="wrap"><div class="layout">
+<section id="stage" aria-live="polite"><div class="card"><p>Loading questions…</p></div></section>
+<aside id="side" hidden>
+<div class="card"><h3>Progress by module</h3><div class="mods" id="mods"></div></div>
+<div class="card" id="tipsCard" hidden><h3>Exam tips</h3><p class="small" id="tips"></p></div>
+<div class="card"><p class="small">Keys: A–D to answer, ← → to move.</p><button id="reset">Reset my progress</button></div>
+</aside>
+</div></div></main>
+<script src="lib.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>
