@@ -1,0 +1,10 @@
+[
+  {
+    "id": "sepm",
+    "name": "Software Engineering & Project Management",
+    "note": "Semester 3",
+    "file": "sepm.csv",
+    "modules": ["Intro & process models", "Requirements engineering", "Software design & UML", "Testing & quality", "Project management"],
+    "tips": "Waterfall: requirements are fixed. Prototype: requirements are unclear. Spiral: risk. V(G) = E − N + 2. PERT = (O + 4M + P) / 6. Aim for high cohesion and low coupling. Verification asks “built right?”, validation asks “right product?”"
+  }
+]
