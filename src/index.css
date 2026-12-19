@@ -1,38 +1,5 @@
 @import "tailwindcss";
-
-/* Theme: a night-time study desk. Ink-blue surfaces, one violet accent for actions,
-   and a highlighter yellow reserved for the one memorable gesture: marking the right answer. */
-:root {
-  --bg: #0a0b14;
-  --surface: #121427;
-  --surface-2: #1a1d36;
-  --line: #272b4d;
-  --text: #ecebf6;
-  --muted: #9b9dbb;
-  --accent: #8f7cff;
-  --accent-ink: #0a0b14;
-  --hl: #ffd84d;
-  --ok: #3ddc97;
-  --bad: #ff6b81;
-  --glow-1: rgba(143, 124, 255, 0.22);
-  --glow-2: rgba(61, 180, 255, 0.14);
-  color-scheme: dark;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg: #f5f4fa; --surface: #ffffff; --surface-2: #eceaf6; --line: #dcd9ec; --text: #15162b; --muted: #5d5f7a;
-    --accent: #5b45e0; --accent-ink: #ffffff; --hl: #ffe066; --ok: #0f9d63; --bad: #d63a55;
-    --glow-1: rgba(91, 69, 224, 0.12); --glow-2: rgba(61, 150, 255, 0.10);
-    color-scheme: light;
-  }
-}
-:root[data-theme="light"] {
-  --bg: #f5f4fa; --surface: #ffffff; --surface-2: #eceaf6; --line: #dcd9ec; --text: #15162b; --muted: #5d5f7a;
-  --accent: #5b45e0; --accent-ink: #ffffff; --hl: #ffe066; --ok: #0f9d63; --bad: #d63a55;
-  --glow-1: rgba(91, 69, 224, 0.12); --glow-2: rgba(61, 150, 255, 0.10);
-  color-scheme: light;
-}
+@import "./styles/palette.css";
 
 @theme inline {
   --color-bg: var(--bg);
@@ -46,6 +13,13 @@
   --color-hl: var(--hl);
   --color-ok: var(--ok);
   --color-bad: var(--bad);
+  --color-accent-hover: var(--accent-hover);
+  --color-hl-ink: var(--hl-ink);
+  --color-ok-ink: var(--ok-ink);
+  --color-bad-ink: var(--bad-ink);
+  --color-info: var(--info);
+  --color-pink: var(--pink);
+  --color-overlay: var(--overlay);
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
@@ -54,7 +28,6 @@ html { background: var(--bg); }
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -171,6 +144,107 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .aurora::before, .aurora::after { animation: none; }
-  .marquee-track, .star-border::before { animation: none; }
+  .marquee-track, .star-border::before, .tt-svg text { animation: none; }
+  .jelly-chip, .fs-plane, .fs-label, .fs-check, .pick-pop { transition: none; animation: none; }
   .marquee { overflow-x: auto; }
 }
+
+
+/* ---- Buttons: roles only, so both themes stay readable ---- */
+.btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; transition: background-color 0.2s, transform 0.15s; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-primary:active:not(:disabled) { transform: scale(0.98); }
+.btn-danger { background: var(--bad); color: var(--bad-ink); font-weight: 600; }
+.btn-secondary { border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 600; transition: border-color 0.2s; }
+.btn-secondary:hover { border-color: var(--accent); }
+
+/* ---- Fold Send: label folds away, plane takes off, tick lands ---- */
+.fold-send { transition: gap 0.3s, min-width 0.3s; }
+.fold-send:disabled { opacity: 0.45; cursor: not-allowed; }
+.fs-plane { position: relative; display: inline-flex; transition: transform 0.35s ease, opacity 0.3s; }
+.fs-label { display: inline-block; max-width: 16em; overflow: hidden; white-space: nowrap; transition: max-width 0.35s ease, opacity 0.25s; }
+.fs-check { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(0.3); transition: opacity 0.2s, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.fold-send:not([data-state="idle"]) { gap: 0; min-width: 3.25rem; }
+.fold-send:not([data-state="idle"]) .fs-label { max-width: 0; opacity: 0; }
+.fold-send[data-state="folding"] .fs-plane { transform: scaleX(0.55) rotate(-24deg); }
+.fold-send[data-state="flying"] .fs-plane, .fold-send[data-state="sent"] .fs-plane {
+  transform: translate(76px, -56px) rotate(-10deg) scale(0.75); opacity: 0;
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.9, 0.4), opacity 0.45s 0.15s;
+}
+.fold-send[data-state="flying"] .fs-plane::after {
+  content: ""; position: absolute; right: 60%; top: 50%; width: 46px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, currentColor); transform-origin: right center; transform: rotate(-36.5deg);
+}
+.fold-send[data-state="sent"] .fs-check { opacity: 1; transform: scale(1); }
+
+/* ---- Jelly Radio ---- */
+.jelly-chip {
+  padding: 0 0.95rem; transition: padding 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, color 0.2s;
+}
+.jelly-on { padding: 0 1.5rem; transform: scale(1.07); }
+
+/* ---- Module picker pop-over ---- */
+.pick-pop { box-shadow: 0 22px 44px -16px var(--overlay); animation: pick-in 0.16s ease-out; }
+@keyframes pick-in { from { opacity: 0; transform: translateY(-5px) scale(0.98); } }
+
+/* ---- Electric logo ---- */
+.elogo { --core: color-mix(in srgb, var(--accent-hover) 28%, var(--text)); }
+
+/* ---- Tech Text: the letter under the pointer becomes a dashed vector path in a selection box ---- */
+.tt-ch { position: relative; display: inline-block; cursor: default; }
+.tt-glyph { transition: color 0.18s; }
+.tt-ch[data-on="true"] .tt-glyph { color: transparent; }
+.tt-svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.tt-svg text { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 7 6; animation: tt-march 1s linear infinite; }
+@keyframes tt-march { to { stroke-dashoffset: -26; } }
+.tt-box { position: absolute; inset: 0.04em -0.03em; border: 1px solid var(--accent); pointer-events: none; }
+.tt-h { position: absolute; width: 7px; height: 7px; background: var(--bg); border: 1px solid var(--accent); transform: translate(-50%, -50%); }
+.tt-h[data-p="tl"] { left: 0; top: 0; } .tt-h[data-p="tr"] { left: 100%; top: 0; }
+.tt-h[data-p="bl"] { left: 0; top: 100%; } .tt-h[data-p="br"] { left: 100%; top: 100%; }
+.tt-label { position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font: 500 11px/1 var(--font-sans); letter-spacing: 0; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+
+/* ---- Glass keys ---- */
+.glass-key {
+  position: relative; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.8rem;
+  font-size: 0.875rem; font-weight: 700; color: var(--muted); isolation: isolate;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--text) 14%, transparent), color-mix(in srgb, var(--text) 3%, transparent)), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--text) 16%, var(--line));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 28%, transparent),
+    inset 0 -2px 5px color-mix(in srgb, var(--bg) 55%, transparent),
+    0 3px 0 color-mix(in srgb, var(--line) 85%, var(--bg)),
+    0 7px 12px -5px var(--overlay);
+  transition: transform 0.12s, box-shadow 0.12s, color 0.2s, background-color 0.25s;
+}
+.glass-key::after {
+  content: ""; position: absolute; inset: 2px 2px 52% 2px; z-index: -1; border-radius: 0.6rem 0.6rem 1rem 1rem; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 20%, transparent), transparent);
+}
+.glass-key-sm { width: 1.7rem; height: 1.7rem; border-radius: 0.55rem; font-size: 0.75rem; }
+.glass-key[data-tone="picked"], .glass-key[data-tone="right"], .glass-key[data-tone="wrong"] { border-color: transparent; }
+.glass-key[data-tone="picked"] { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 30%, transparent), 0 3px 0 color-mix(in srgb, var(--accent) 55%, var(--bg)), 0 0 20px color-mix(in srgb, var(--accent) 50%, transparent); }
+.glass-key[data-tone="right"] { background: var(--ok); color: var(--ok-ink); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 30%, transparent), 0 3px 0 color-mix(in srgb, var(--ok) 55%, var(--bg)), 0 0 20px color-mix(in srgb, var(--ok) 55%, transparent); }
+.glass-key[data-tone="wrong"] { background: var(--bad); color: var(--bad-ink); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 30%, transparent), 0 3px 0 color-mix(in srgb, var(--bad) 55%, var(--bg)), 0 0 20px color-mix(in srgb, var(--bad) 50%, transparent); }
+.glass-key[data-tone="dim"] { opacity: 0.7; }
+@media (hover: hover) {
+  button:not(:disabled):hover > .glass-key[data-tone="idle"] { color: var(--text); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 30%, transparent), 0 3px 0 color-mix(in srgb, var(--line) 85%, var(--bg)), 0 0 16px color-mix(in srgb, var(--accent) 38%, transparent); }
+}
+button:not(:disabled):active > .glass-key { transform: translateY(2px); }
+kbd { font-family: inherit; }
+
+/* ---- Signature: ink writes the letters, fills them, then sweeps a flourish ---- */
+.signature { color: var(--text); overflow: visible; }
+.sig-text { font-family: "Caveat", "Segoe Script", "Bradley Hand", cursive; font-weight: 700; fill: currentColor; fill-opacity: 0; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-dasharray: 520; stroke-dashoffset: 520; }
+.sig-swash { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sig-dot { fill: var(--hl); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.2); }
+.signature[data-state="writing"] .sig-text { animation: sig-write 1.7s cubic-bezier(0.55, 0, 0.3, 1) forwards, sig-fill 0.6s ease-out 1.5s forwards; }
+.signature[data-state="writing"] .sig-swash { animation: sig-swash 0.8s ease-out 1.7s forwards; }
+.signature[data-state="writing"] .sig-dot { animation: sig-dot 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 2.45s forwards; }
+.signature[data-state="done"] .sig-text { stroke-dashoffset: 0; fill-opacity: 1; stroke-width: 0; }
+.signature[data-state="done"] .sig-swash { stroke-dashoffset: 0; }
+.signature[data-state="done"] .sig-dot { opacity: 1; transform: none; }
+@keyframes sig-write { to { stroke-dashoffset: 0; } }
+@keyframes sig-fill { to { fill-opacity: 1; stroke-width: 0; } }
+@keyframes sig-swash { to { stroke-dashoffset: 0; } }
+@keyframes sig-dot { to { opacity: 1; transform: none; } }

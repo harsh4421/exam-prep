@@ -1,3 +1,4 @@
+import Signature from '../../components/ui/Signature';
 import { motion } from 'motion/react';
 import CountUp from '../../components/ui/CountUp';
 import Confetti from '../../components/ui/Confetti';
@@ -72,6 +73,11 @@ export default function Result({ record, state, byKey, modules, onMistakes, onNe
             </article>
           );
         })}
+      </section>
+
+      <section className="flex flex-col items-center gap-1 py-6 text-center">
+        <p className="text-muted">Every mock makes the real exam a little easier.</p>
+        <Signature className="w-56" />
       </section>
     </div>
   );

@@ -1,16 +1,27 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import ElectricLogo from './ui/ElectricLogo';
 import ThemeToggle from './ThemeToggle';
 
 export default function Header() {
+  // The logo crackles for a moment on arrival, then only while the pointer or keyboard is on it.
+  const [live, setLive] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setLive(false), 2800); return () => clearTimeout(t); }, []);
   return (
     <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-      <Link to="/" className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight">
-        <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-accent-ink">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>
-        </span>
-        Exam Prep
+      <Link
+        to="/"
+        aria-label="sprint, home"
+        className="flex items-center gap-2.5 font-display text-[1.7rem] font-extrabold tracking-tight"
+        onPointerEnter={() => setLive(true)} onPointerLeave={() => setLive(false)} onFocus={() => setLive(true)} onBlur={() => setLive(false)}
+      >
+        <ElectricLogo size={38} live={live} decorative />
+        <span aria-hidden="true">sprint<span className="text-accent">.</span></span>
       </Link>
-      <ThemeToggle />
+      <div className="flex items-center gap-4">
+        <span className="hidden text-muted sm:inline">MCQ practice</span>
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

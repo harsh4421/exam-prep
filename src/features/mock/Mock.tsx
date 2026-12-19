@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import Skeleton from '../../components/Skeleton';
 import Swipe from '../../components/Swipe';
-import HoldButton from '../../components/ui/HoldButton';
+import FoldSend from '../../components/ui/FoldSend';
+import ModulePicker from '../../components/ui/ModulePicker';
 import { LoadingLine } from '../../components/ui/Loaders';
 import StarBorder from '../../components/ui/StarBorder';
 import { useSubject, type Subject } from '../../lib/data';
@@ -47,7 +48,7 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
   useEffect(() => {
     if (!st) return;
     function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input,select,textarea,dialog'))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input,select,textarea,dialog,[role=listbox],[role=radio]'))) return;
       const k = e.key.toLowerCase();
       const i = k.length === 1 ? Math.max('abcd'.indexOf(k), '1234'.indexOf(k)) : -1;
       if (i >= 0) { m.answer(i); e.preventDefault(); }
@@ -59,7 +60,7 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
   }, [st, m]);
   const sid = encodeURIComponent(subject.id);
 
-  useEffect(() => { document.title = `Mock exam · ${subject.name} · Exam Prep`; }, [subject.name]);
+  useEffect(() => { document.title = `Mock exam · ${subject.name} · sprint`; }, [subject.name]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [m.result]);
 
   const back = (
@@ -97,10 +98,7 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
             </p>
             <label className="mt-6 flex flex-col gap-1.5 text-sm">
               <span className="text-muted">Questions from</span>
-              <select value={mod} onChange={(e) => setMod(+e.target.value)} className="h-12 rounded-xl border border-line bg-surface-2 px-3 text-text">
-                <option value={0}>All modules</option>
-                {subject.modules.map((n, i) => <option key={i} value={i + 1}>{i + 1}. {n}</option>)}
-              </select>
+              <ModulePicker modules={subject.modules} value={mod} onChange={setMod} />
             </label>
             <StarBorder className="mt-6 w-full rounded-2xl"><button type="button" onClick={() => m.start(mod)} disabled={!pool} className="h-14 w-full rounded-2xl bg-accent text-lg font-semibold text-accent-ink disabled:opacity-40">Start mock exam</button></StarBorder>
           </section>
@@ -135,9 +133,9 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
         </span>
         <span className="text-sm text-muted"><span className="font-semibold text-text tabular-nums">{answered}/{s.ids.length}</span> answered</span>
         {missing || s.flags.length ? (
-          <button type="button" onClick={() => setConfirm(true)} className="ml-auto h-11 rounded-xl bg-accent px-4 font-semibold text-accent-ink">Submit</button>
+          <button type="button" onClick={() => setConfirm(true)} className="btn-primary ml-auto h-11 rounded-xl px-4 font-semibold">Submit</button>
         ) : (
-          <HoldButton onComplete={m.submit} className="ml-auto h-11 rounded-xl bg-accent px-4 font-semibold text-accent-ink">Hold to submit</HoldButton>
+          <FoldSend onSend={m.submit} className="btn-primary ml-auto h-11 rounded-xl px-4">Submit</FoldSend>
         )}
       </div>
 
@@ -176,7 +174,7 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
         aria-label="All questions"
         onClose={() => setSheet(false)}
         onClick={(e) => { if (e.target === sheetRef.current) setSheet(false); }}
-        className="mt-auto mb-0 w-full max-w-none rounded-t-3xl border-t border-line bg-surface p-0 text-text backdrop:bg-black/60 lg:hidden"
+        className="mt-auto mb-0 w-full max-w-none rounded-t-3xl border-t border-line bg-surface p-0 text-text backdrop:bg-overlay lg:hidden"
       >
         <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="mb-4 flex items-center justify-between">
@@ -206,6 +204,7 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
           'Unanswered questions count as wrong.',
         ].filter(Boolean).join(' ')}
         confirm="Submit exam"
+        send
         onConfirm={m.submit}
         onClose={() => setConfirm(false)}
       />

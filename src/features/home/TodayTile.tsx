@@ -1,5 +1,5 @@
 import SpotlightCard from '../../components/ui/SpotlightCard';
-import ProgressRing from './ProgressRing';
+import CometDial from '../../components/ui/CometDial';
 
 export default function TodayTile({ streak, answered, goal, totalAnswered, accuracy, className = '' }: {
   streak: number; answered: number; goal: number; totalAnswered: number; accuracy: number | null; className?: string;
@@ -9,9 +9,9 @@ export default function TodayTile({ streak, answered, goal, totalAnswered, accur
     <SpotlightCard className={className}>
       <div className="flex h-full flex-col justify-between gap-5 p-6">
         <div className="flex items-center gap-4">
-          <ProgressRing value={answered / goal} size={84} stroke={8} color={done ? 'var(--ok)' : 'var(--accent)'} label={`${answered} of ${goal} questions today`}>
-            <span className="text-base tabular-nums">{Math.min(answered, goal)}</span>
-          </ProgressRing>
+          <CometDial value={answered / goal} size={96} color={done ? 'var(--ok)' : 'var(--accent)'} label={`${answered} of ${goal} questions today`}>
+            <span className="text-lg tabular-nums">{Math.min(answered, goal)}</span>
+          </CometDial>
           <div>
             <p className="font-display text-xl font-bold">{done ? 'Goal done' : `${goal - answered} to go`}</p>
             <p className="text-sm text-muted">Daily goal: {goal} questions</p>

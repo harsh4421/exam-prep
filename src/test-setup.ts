@@ -13,3 +13,6 @@ class IO {
   takeRecords() { return []; }
 }
 globalThis.IntersectionObserver ??= IO as unknown as typeof IntersectionObserver;
+
+// jsdom has no canvas; the Flux Lines background simply does nothing there.
+HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasElement['getContext'];

@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Exam Prep',
-        short_name: 'Exam Prep',
+        name: 'sprint · MCQ practice',
+        short_name: 'sprint',
         description: 'MCQ practice for college exams, with explanations and mock tests.',
         theme_color: '#0a0b14',
         background_color: '#0a0b14',

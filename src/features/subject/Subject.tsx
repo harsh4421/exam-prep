@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import CountUp from '../../components/ui/CountUp';
 import Swipe from '../../components/Swipe';
+import { KeyHints } from '../../components/ui/GlassKey';
 import Skeleton from '../../components/Skeleton';
 import { LoadingLine } from '../../components/ui/Loaders';
 import { useSite, useSubject } from '../../lib/data';
@@ -77,7 +78,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
   const at = Math.max(0, Math.min(pos, list.length - 1));
   const q = list.length && !showWeakOverview ? byKey[list[at]] : undefined;
 
-  useEffect(() => { document.title = `${subject.name} · Exam Prep`; }, [subject.name]);
+  useEffect(() => { document.title = `${subject.name} · sprint`; }, [subject.name]);
 
   const change = useCallback((patch: Partial<View>) => {
     setView((v) => {
@@ -106,7 +107,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input,select,textarea,dialog'))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input,select,textarea,dialog,[role=listbox],[role=radio]'))) return;
       const k = e.key.toLowerCase();
       const i = 'abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : '1234'.indexOf(k);
       if (i >= 0 && k.length === 1) { pick(i); e.preventDefault(); }
@@ -188,7 +189,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
                   <button type="button" onClick={() => go(1)} disabled={at >= list.length - 1} className={`${navBtn} bg-accent text-accent-ink`}>Next question</button>
                 </div>
               </div>
-              <p className="hidden text-center text-sm text-muted md:block">Keys: A–D or 1–4 to answer, ← → to move.</p>
+              <KeyHints items={[{ keys: ['A', '–', 'D'], label: 'or 1–4 to answer' }, { keys: ['←', '→'], label: 'to move' }]} />
             </>
           ) : (
             <div className="rounded-3xl border border-line bg-surface/85 p-7">

@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import SpotlightCard from '../../components/ui/SpotlightCard';
 import StarBorder from '../../components/ui/StarBorder';
-import ProgressRing from './ProgressRing';
+import CometDial from '../../components/ui/CometDial';
 import type { Subject } from '../../lib/data';
 import type { Stats } from '../../lib/stats';
 
@@ -15,9 +15,9 @@ export default function SubjectCard({ subject, stats }: { subject: Subject; stat
             {subject.note && <p className="text-sm text-muted">{subject.note}</p>}
             <h2 className="mt-1 font-display text-2xl font-bold">{subject.name}</h2>
           </div>
-          <ProgressRing value={pct} label={`${Math.round(pct * 100)}% of questions attempted`}>
-            {Math.round(pct * 100)}%
-          </ProgressRing>
+          <CometDial value={pct} size={84} label={`${Math.round(pct * 100)}% of questions attempted`}>
+            <span className="text-sm tabular-nums">{Math.round(pct * 100)}%</span>
+          </CometDial>
         </div>
         <dl className="mt-auto grid grid-cols-3 gap-3 text-sm">
           <div>

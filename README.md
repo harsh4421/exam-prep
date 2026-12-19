@@ -1,4 +1,4 @@
-# Exam Prep
+# sprint
 
 A free website where students practise for college MCQ exams: <https://harsh4421.github.io/exam-prep/>
 

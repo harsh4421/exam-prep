@@ -2,7 +2,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useMemo } from 'react';
 
-const COLORS = ['var(--hl)', 'var(--accent)', 'var(--ok)', '#ff9bd2', '#6cc8ff'];
+const COLORS = ['var(--hl)', 'var(--accent)', 'var(--ok)', 'var(--pink)', 'var(--info)'];
 
 export default function Confetti({ count = 44 }: { count?: number }) {
   const reduce = useReducedMotion();
