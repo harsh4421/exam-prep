@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import Skeleton from '../../components/Skeleton';
+import Swipe from '../../components/Swipe';
 import { useSubject, type Subject } from '../../lib/data';
 import type { Q } from '../../lib/quiz';
 import { saveV2 } from '../../lib/storage';
@@ -111,11 +112,13 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="grid content-start gap-4">
+          <Swipe onNext={() => m.go(s.pos + 1)} onPrev={() => m.go(s.pos - 1)}>
           <QuestionCard
             q={q} n={s.pos + 1} total={s.ids.length} picked={s.ans[q.key]} reveal={false}
             onPick={(i) => { m.answer(i); }}
             subjectName={subject.name} moduleName={subject.modules[q.m - 1] ?? ''}
           />
+          </Swipe>
           <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/85 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
             <div className="mx-auto flex max-w-6xl gap-2">
               <button type="button" onClick={() => m.go(s.pos - 1)} disabled={s.pos === 0} aria-label="Previous question" className="h-12 w-12 shrink-0 rounded-xl border border-line bg-surface font-semibold disabled:opacity-40 md:w-auto md:px-5">

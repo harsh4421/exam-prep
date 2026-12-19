@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import CountUp from '../../components/ui/CountUp';
+import Swipe from '../../components/Swipe';
 import Skeleton from '../../components/Skeleton';
 import { useSite, useSubject } from '../../lib/data';
 import { shuffle, type Q } from '../../lib/quiz';
@@ -170,6 +171,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
             <WeakSpots weak={weak} modules={subject.modules} onPick={(m) => change({ mod: m })} />
           ) : q ? (
             <>
+              <Swipe onNext={() => go(1)} onPrev={() => go(-1)}>
               <QuestionCard
                 q={q} n={at + 1} total={list.length}
                 picked={picked[q.key]} reveal={picked[q.key] !== undefined} onPick={pick}
@@ -177,6 +179,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
                 onBookmark={() => setBookmarks(toggleBookmark(subject.id, q.key))}
                 reportUrl={reportUrl} subjectName={subject.name} moduleName={subject.modules[q.m - 1] ?? ''}
               />
+              </Swipe>
               <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/85 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
                 <div className="mx-auto flex max-w-6xl gap-3 md:justify-between">
                   <button type="button" onClick={() => go(-1)} disabled={at === 0} className={`${navBtn} border border-line bg-surface`}>Previous</button>

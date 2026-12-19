@@ -6,6 +6,7 @@ import Home from './features/home/Home';
 import Subject from './features/subject/Subject';
 import Mock from './features/mock/Mock';
 import NotFound from './features/NotFound';
+import UpdateToast from './components/UpdateToast';
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
+        <UpdateToast />
       </HashRouter>
     </MotionConfig>
   );
