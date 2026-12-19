@@ -1,0 +1,59 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import Mock from './Mock';
+import Result from './Result';
+import { loadV2, saveV2 } from '../../lib/storage';
+import { parseCSV, toQuestions } from '../../lib/quiz';
+
+const SUBJECTS = [{ id: 't', name: 'Test', file: 't.csv', modules: ['One'] }];
+const CSV = 'module,level,question,a,b,c,d,answer,explanation\n' +
+  Array.from({ length: 3 }, (_, i) => `1,easy,Question number ${i}?,right${i},w1,w2,w3,A,because`).join('\n');
+const QS = toQuestions(parseCSV(CSV), 1).questions;
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(url.endsWith('.json') ? JSON.stringify(SUBJECTS) : CSV)));
+  saveV2('t', { inProgressMock: { ids: QS.map((q) => q.key), ans: {}, flags: [], pos: 0, start: Date.now(), done: false } });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+function renderMock() {
+  return render(<MemoryRouter initialEntries={['/s/t/mock']}><Routes><Route path="/s/:id/mock" element={<Mock />} /></Routes></MemoryRouter>);
+}
+
+test('Quit mock asks before throwing the exam away', async () => {
+  renderMock();
+  fireEvent.click(await screen.findByRole('button', { name: 'Quit mock' }));
+  expect(loadV2('t').inProgressMock).toBeDefined();
+  expect(screen.getByText('Quit this mock?')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Quit and lose answers', hidden: true }));
+  await waitFor(() => expect(loadV2('t').inProgressMock).toBeUndefined());
+});
+
+test('keys A–D answer and arrows move in a mock', async () => {
+  renderMock();
+  await screen.findByRole('button', { name: 'Quit mock' });
+  fireEvent.keyDown(window, { key: 'b' });
+  await waitFor(() => expect(Object.values(loadV2('t').inProgressMock!.ans)).toEqual([1]));
+  fireEvent.keyDown(window, { key: 'ArrowRight' });
+  await waitFor(() => expect(loadV2('t').inProgressMock!.pos).toBe(1));
+});
+
+test('the All questions sheet is a native dialog', async () => {
+  renderMock();
+  fireEvent.click(await screen.findByRole('button', { name: 'All questions' }));
+  const sheet = document.querySelector('dialog[aria-label="All questions"]');
+  expect(sheet).not.toBeNull();
+});
+
+test('Practise my mistakes only appears when an answered question was wrong', () => {
+  const byKey = Object.fromEntries(QS.map((q) => [q.key, q]));
+  const rec = { date: 'd', score: 0, total: 3, seconds: 1, byModule: { 1: [0, 3] as [number, number] } };
+  const unansweredOnly = { ids: QS.map((q) => q.key), ans: {}, flags: [], pos: 0, start: 0, done: true };
+  const { rerender } = render(<Result record={rec} state={unansweredOnly} byKey={byKey} modules={['One']} onMistakes={() => {}} onNew={() => {}} />);
+  expect(screen.queryByRole('button', { name: 'Practise my mistakes' })).toBeNull();
+  const wrongPick = QS[0].a === 0 ? 1 : 0;
+  rerender(<Result record={rec} state={{ ...unansweredOnly, ans: { [QS[0].key]: wrongPick } }} byKey={byKey} modules={['One']} onMistakes={() => {}} onNew={() => {}} />);
+  expect(screen.getByRole('button', { name: 'Practise my mistakes' })).toBeInTheDocument();
+});

@@ -1,5 +1,5 @@
 import { HashRouter, Route, Routes } from 'react-router';
-import { MotionConfig } from 'motion/react';
+import MotionPrefs from './components/MotionPrefs';
 import Aurora from './components/ui/Aurora';
 import Header from './components/Header';
 import Home from './features/home/Home';
@@ -10,7 +10,7 @@ import UpdateToast from './components/UpdateToast';
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionPrefs>
       <HashRouter>
         <Aurora />
         <Header />
@@ -24,6 +24,6 @@ export default function App() {
         </main>
         <UpdateToast />
       </HashRouter>
-    </MotionConfig>
+    </MotionPrefs>
   );
 }

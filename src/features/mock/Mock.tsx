@@ -1,5 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import Skeleton from '../../components/Skeleton';
 import Swipe from '../../components/Swipe';
@@ -30,6 +29,31 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
   const [mod, setMod] = useState(0);
   const [confirm, setConfirm] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [quit, setQuit] = useState(false);
+  const sheetRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const d = sheetRef.current;
+    if (!d) return;
+    if (sheet && !d.open) d.showModal?.();
+    if (!sheet && d.open) d.close();
+  }, [sheet]);
+
+  // Same shortcuts as practice: A–D or 1–4 answer, arrows move.
+  const st = m.state;
+  useEffect(() => {
+    if (!st) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input,select,textarea,dialog'))) return;
+      const k = e.key.toLowerCase();
+      const i = k.length === 1 ? Math.max('abcd'.indexOf(k), '1234'.indexOf(k)) : -1;
+      if (i >= 0) { m.answer(i); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') m.go(st!.pos + 1);
+      else if (e.key === 'ArrowLeft') m.go(st!.pos - 1);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [st, m]);
   const sid = encodeURIComponent(subject.id);
 
   useEffect(() => { document.title = `Mock exam · ${subject.name} · Exam Prep`; }, [subject.name]);
@@ -100,7 +124,7 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
     <div className="pt-2">
       <div className="flex items-center justify-between gap-3">
         {back}
-        <button type="button" onClick={m.abandon} className="h-11 px-2 text-sm text-muted underline decoration-line underline-offset-4 hover:text-bad">Quit mock</button>
+        <button type="button" onClick={() => setQuit(true)} className="h-11 shrink-0 px-2 text-sm whitespace-nowrap text-muted underline decoration-line underline-offset-4 hover:text-bad">Quit mock</button>
       </div>
       <div className="sticky top-0 z-10 -mx-4 mb-4 flex items-center gap-3 bg-bg/85 px-4 py-3 backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border sm:border-line sm:bg-surface/80">
         <span role="timer" aria-label={m.left != null ? 'Time left' : 'Time taken'} className={`rounded-xl px-3 py-2 font-display text-lg font-bold tabular-nums ${low ? 'bg-bad/15 text-bad' : 'bg-surface-2'}`}>
@@ -125,9 +149,9 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
                 <span className="md:hidden">‹</span><span className="hidden md:inline">Previous</span>
               </button>
               <button type="button" onClick={m.toggleFlag} aria-pressed={flagged} className={`h-12 flex-1 rounded-xl border px-3 text-sm font-semibold md:flex-none ${flagged ? 'border-hl/60 bg-hl/15 text-hl' : 'border-line bg-surface'}`}>
-                {flagged ? 'Flagged' : 'Flag for review'}
+                {flagged ? 'Flagged' : <><span className="sm:hidden">Flag</span><span className="hidden sm:inline">Flag for review</span></>}
               </button>
-              <button type="button" onClick={() => setSheet(true)} className="h-12 flex-1 rounded-xl border border-line bg-surface px-3 text-sm font-semibold lg:hidden">All questions</button>
+              <button type="button" onClick={() => setSheet(true)} aria-label="All questions" className="h-12 flex-1 rounded-xl border border-line bg-surface px-3 text-sm font-semibold lg:hidden">Questions</button>
               <button type="button" onClick={() => m.go(s.pos + 1)} disabled={s.pos >= s.ids.length - 1} className="h-12 flex-1 rounded-xl bg-accent px-4 font-semibold text-accent-ink disabled:opacity-40 md:ml-auto md:flex-none md:px-6">Next</button>
             </div>
           </div>
@@ -140,22 +164,31 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
         </aside>
       </div>
 
-      <AnimatePresence>
-        {sheet && (
-          <motion.div className="fixed inset-0 z-40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <button type="button" aria-label="Close" className="absolute inset-0 bg-black/60" onClick={() => setSheet(false)} />
-            <motion.div
-              role="dialog" aria-modal="true" aria-label="All questions"
-              className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-              initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-            >
-              <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line" />
-              <h2 className="mb-4 font-display text-lg font-bold">All questions</h2>
-              <Palette state={s} onGo={(i) => { m.go(i); setSheet(false); }} />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <dialog
+        ref={sheetRef}
+        aria-label="All questions"
+        onClose={() => setSheet(false)}
+        onClick={(e) => { if (e.target === sheetRef.current) setSheet(false); }}
+        className="mt-auto mb-0 w-full max-w-none rounded-t-3xl border-t border-line bg-surface p-0 text-text backdrop:bg-black/60 lg:hidden"
+      >
+        <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold">All questions</h2>
+            <button type="button" onClick={() => setSheet(false)} className="h-11 rounded-xl px-3 text-sm text-muted">Close</button>
+          </div>
+          <Palette state={s} onGo={(i) => { m.go(i); setSheet(false); }} />
+        </div>
+      </dialog>
+
+      <ConfirmDialog
+        open={quit}
+        title="Quit this mock?"
+        body="Your answers in this mock will be lost and it won’t be added to your scores."
+        confirm="Quit and lose answers"
+        danger
+        onConfirm={m.abandon}
+        onClose={() => setQuit(false)}
+      />
 
       <ConfirmDialog
         open={confirm}

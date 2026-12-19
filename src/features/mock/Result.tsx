@@ -16,7 +16,8 @@ export default function Result({ record, state, byKey, modules, onMistakes, onNe
 }) {
   const pct = record.total ? Math.round((record.score / record.total) * 100) : 0;
   const [title, body] = verdict(pct);
-  const wrong = state.ids.filter((k) => state.ans[k] !== byKey[k].a).length;
+  // Only answered-and-wrong questions are saved as mistakes; unanswered ones aren't.
+  const wrong = state.ids.filter((k) => k in state.ans && state.ans[k] !== byKey[k].a).length;
   return (
     <div className="grid gap-5">
       {pct >= 85 && <Confetti />}
