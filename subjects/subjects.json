@@ -6,5 +6,13 @@
     "file": "sepm.csv",
     "modules": ["Intro & process models", "Requirements engineering", "Software design & UML", "Testing & quality", "Project management"],
     "tips": "Waterfall: requirements are fixed. Prototype: requirements are unclear. Spiral: risk. V(G) = E − N + 2. PERT = (O + 4M + P) / 6. Aim for high cohesion and low coupling. Verification asks “built right?”, validation asks “right product?”"
+  },
+  {
+    "id": "ml",
+    "name": "Machine Learning Fundamentals",
+    "note": "Semester 3",
+    "file": "ml.csv",
+    "modules": ["Introduction to ML", "ML libraries & packages", "Data preprocessing & feature engineering", "Supervised learning: regression", "Supervised learning: classification", "Model evaluation & validation", "Unsupervised learning", "Dimensionality reduction & ensembles", "Neural networks & deployment"],
+    "tips": "Precision = TP / (TP + FP). Recall = TP / (TP + FN). F1 = 2PR / (P + R). Overfitting: high train score, low test score. Scale features for KNN, K-means and PCA, not for trees. Fit scalers on training data only. Bagging lowers variance; boosting lowers bias. Sigmoid → 0 to 1; ReLU = max(0, x)."
   }
 ]
