@@ -1,1 +1,106 @@
 @import "tailwindcss";
+
+/* Theme: a night-time study desk. Ink-blue surfaces, one violet accent for actions,
+   and a highlighter yellow reserved for the one memorable gesture: marking the right answer. */
+:root {
+  --bg: #0a0b14;
+  --surface: #121427;
+  --surface-2: #1a1d36;
+  --line: #272b4d;
+  --text: #ecebf6;
+  --muted: #9b9dbb;
+  --accent: #8f7cff;
+  --accent-ink: #0a0b14;
+  --hl: #ffd84d;
+  --ok: #3ddc97;
+  --bad: #ff6b81;
+  --glow-1: rgba(143, 124, 255, 0.22);
+  --glow-2: rgba(61, 180, 255, 0.14);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5f4fa; --surface: #ffffff; --surface-2: #eceaf6; --line: #dcd9ec; --text: #15162b; --muted: #5d5f7a;
+    --accent: #5b45e0; --accent-ink: #ffffff; --hl: #ffe066; --ok: #0f9d63; --bad: #d63a55;
+    --glow-1: rgba(91, 69, 224, 0.12); --glow-2: rgba(61, 150, 255, 0.10);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f5f4fa; --surface: #ffffff; --surface-2: #eceaf6; --line: #dcd9ec; --text: #15162b; --muted: #5d5f7a;
+  --accent: #5b45e0; --accent-ink: #ffffff; --hl: #ffe066; --ok: #0f9d63; --bad: #d63a55;
+  --glow-1: rgba(91, 69, 224, 0.12); --glow-2: rgba(61, 150, 255, 0.10);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-hl: var(--hl);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.1; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+/* Highlighter: a translucent marker stroke that sweeps in from the left. */
+.hl {
+  background-image: linear-gradient(100deg, transparent 0.4em, color-mix(in srgb, var(--hl) 55%, transparent) 0.5em, color-mix(in srgb, var(--hl) 45%, transparent) calc(100% - 0.3em), transparent);
+  background-repeat: no-repeat;
+  background-size: 100% 0.42em;
+  background-position: 0 88%;
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hl-sweep { animation: hl-sweep 0.55s cubic-bezier(0.6, 0, 0.2, 1) both; }
+@keyframes hl-sweep { from { background-size: 0% 0.42em; } to { background-size: 100% 0.42em; } }
+
+/* Ambient background: two slow glows. CSS only; paused for reduced motion. */
+.aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.aurora::before, .aurora::after {
+  content: ""; position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(70px);
+  will-change: transform;
+}
+.aurora::before { background: radial-gradient(circle, var(--glow-1), transparent 65%); top: -35vmax; left: -20vmax; animation: drift-a 26s ease-in-out infinite alternate; }
+.aurora::after { background: radial-gradient(circle, var(--glow-2), transparent 65%); bottom: -40vmax; right: -25vmax; animation: drift-b 32s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate(18vmax, 10vmax) scale(1.1); } }
+@keyframes drift-b { to { transform: translate(-14vmax, -12vmax) scale(1.15); } }
+
+.shimmer {
+  background: linear-gradient(90deg, var(--surface-2) 25%, color-mix(in srgb, var(--surface-2) 60%, var(--line)) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  .aurora::before, .aurora::after { animation: none; }
+}

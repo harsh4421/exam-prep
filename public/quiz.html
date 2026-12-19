@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exam Prep</title>
+<script>
+  // Old links (quiz.html#sepm) move to the new app's subject page.
+  var id = location.hash.slice(1);
+  try { id = decodeURIComponent(id); } catch (e) {}
+  location.replace('./#/s/' + encodeURIComponent(id));
+</script>
+</head>
+<body><p><a href="./">Open Exam Prep</a></p></body>
+</html>
