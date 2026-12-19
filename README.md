@@ -1,22 +1,26 @@
-# MCQ practice
+# Exam Prep
 
-A free website where students practise for college MCQ exams. Pick a subject to get:
+A free website where students practise for college MCQ exams: <https://harsh4421.github.io/exam-prep/>
 
-- **Practice mode:** filter by module and level (easy, medium, tough), with the answer and explanation shown straight away.
-- **Mock exam:** 20 random questions spread across the modules, scored out of 20 with a full review.
-- **My mistakes:** only the questions you got wrong, to retry.
+Pick a subject to get:
 
-There are no accounts. Each student's progress is saved in their own browser.
+- **Practice:** filter by module and level (easy, medium, tough), with the answer and explanation straight away.
+- **Mock exam:** 20 questions spread across the modules, with a question palette, flags for review, a full review afterwards and a chart of past scores.
+- **My mistakes, Bookmarks and Weak spots:** retry what you got wrong, star questions to revise, and see your weakest modules first.
+- **Streak and daily goal** to keep you practising every day.
+
+There are no accounts. Each student's progress is saved in their own browser, and the site works offline once opened.
 
 ## Preview on your computer
 
+You need [Node.js](https://nodejs.org) 22 or later.
+
 ```bash
-python3 -m http.server 8080
+npm install
+npm run dev
 ```
 
-Then open <http://localhost:8080>. Opening `index.html` directly as a file won't work, because the pages load the question files over HTTP.
-
-Run the tests with `node --test`.
+Then open the address it prints (<http://localhost:5173/exam-prep/>). Run the tests with `npm test`.
 
 ## Add a subject
 
@@ -33,9 +37,9 @@ Run the tests with `node --test`.
 
    Write the options in any order: the site shuffles them for each question. Use a different wording for every question, because progress is saved by question text.
 
-2. **Save it as CSV.** In Excel, use *File → Save As → CSV UTF-8*. In Google Sheets, use *File → Download → Comma-separated values*. Put the file in `subjects/`, for example `subjects/dbms.csv`.
+2. **Save it as CSV.** In Excel, use *File → Save As → CSV UTF-8*. In Google Sheets, use *File → Download → Comma-separated values*. Put the file in `public/subjects/`, for example `public/subjects/dbms.csv`.
 
-3. **List it.** Add an entry to `subjects/subjects.json`:
+3. **List it.** Add an entry to `public/subjects/subjects.json`:
 
    ```json
    {
@@ -49,24 +53,19 @@ Run the tests with `node --test`.
    }
    ```
 
-   - `id`: short and lowercase, with no spaces. It becomes the link: `quiz.html#dbms`.
+   - `id`: short and lowercase, with no spaces. It becomes the link: `…/exam-prep/#/s/dbms`.
    - `modules`: the module names, in order. The CSV's `module` column numbers them from 1.
    - `note`, `tips` and `mockMinutes` are optional. With `mockMinutes`, the mock exam counts down and submits itself when time is up. Without it, the timer just counts up.
    - Separate entries with a comma, and keep the whole file inside `[` `]`.
 
 4. **Check it.** Preview the site and open the subject. If a row has a mistake, such as an answer of `E` or a missing column, that row is skipped. The browser console lists which rows were skipped and why.
 
-## Publish on GitHub Pages (free)
+## Publish
 
-1. On github.com, create a new **public** repository, for example `exam-prep`. Leave it empty: no README.
-2. Push this folder to it:
+Push to `main`. GitHub Actions runs the tests, builds the site and publishes it to GitHub Pages (Settings → Pages → Source must be **GitHub Actions**). If a test or the build fails, nothing is published and the previous version stays live.
 
-   ```bash
-   git remote add origin https://github.com/<your-username>/exam-prep.git
-   git push -u origin main
-   ```
+Question files are loaded when the page opens, so adding a subject never needs code changes.
 
-3. On GitHub, open the repository's **Settings → Pages**. Under *Build and deployment*, choose **Deploy from a branch**, then branch **main** and folder **/ (root)**, then **Save**.
-4. After a minute or two the site is live at `https://<your-username>.github.io/exam-prep/`. Share that link with your class.
+## Credits
 
-To update the site later, commit your changes and run `git push`. GitHub Pages refreshes within a few minutes.
+Built with React, Vite, Tailwind CSS and Motion. Several effects (spotlight cards, rotating text, count-up numbers, click sparks) are inspired by [React Bits](https://reactbits.dev) and written from scratch for this site.
