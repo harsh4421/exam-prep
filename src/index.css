@@ -70,17 +70,18 @@ button:disabled { cursor: not-allowed; }
 
 /* Highlighter: a translucent marker stroke that sweeps in from the left. */
 .hl {
-  background-image: linear-gradient(100deg, transparent 0.4em, color-mix(in srgb, var(--hl) 55%, transparent) 0.5em, color-mix(in srgb, var(--hl) 45%, transparent) calc(100% - 0.3em), transparent);
+  background-image: linear-gradient(100deg, color-mix(in srgb, var(--hl) 10%, transparent), color-mix(in srgb, var(--hl) 34%, transparent) 0.4em, color-mix(in srgb, var(--hl) 28%, transparent) calc(100% - 0.4em), color-mix(in srgb, var(--hl) 8%, transparent));
   background-repeat: no-repeat;
-  background-size: 100% 0.42em;
+  background-size: 100% 0.7em;
   background-position: 0 88%;
+  border-radius: 0.2em;
   padding: 0 0.12em;
   margin: 0 -0.12em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 .hl-sweep { animation: hl-sweep 0.55s cubic-bezier(0.6, 0, 0.2, 1) both; }
-@keyframes hl-sweep { from { background-size: 0% 0.42em; } to { background-size: 100% 0.42em; } }
+@keyframes hl-sweep { from { background-size: 0% 0.7em; } to { background-size: 100% 0.7em; } }
 
 /* Ambient background: two slow glows. CSS only; paused for reduced motion. */
 .aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
