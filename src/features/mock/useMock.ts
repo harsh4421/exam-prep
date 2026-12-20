@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Subject } from '../../lib/data';
 import { buildMock, type Q } from '../../lib/quiz';
-import { addMock, loadV2, recordActivity, saveAnswer, saveSite, saveV2, type MockRecord, type MockState } from '../../lib/storage';
+import { recordReview } from '../../lib/review';
+import { addMock, loadAnswers, loadV2, recordActivity, saveAnswer, saveSite, saveV2, type MockRecord, type MockState } from '../../lib/storage';
 import { scoreMock, timeLeft } from './mockLogic';
 
 // Runs one mock exam: start or resume, answer, flag, submit. State is saved on every change
@@ -43,6 +44,7 @@ export function useMock(subject: Subject, questions: Q[]) {
     const record = scoreMock(s, byKey);
     for (const k of s.ids) {
       if (k in s.ans) {
+        recordReview(subject.id, k, s.ans[k] === byKey[k].a, loadAnswers(subject.id)[k]);
         saveAnswer(subject.id, k, s.ans[k] === byKey[k].a);
         recordActivity();
       }

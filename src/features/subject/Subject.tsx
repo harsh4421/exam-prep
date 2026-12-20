@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import CountUp from '../../components/ui/CountUp';
 import Swipe from '../../components/Swipe';
 import { KeyHints } from '../../components/ui/GlassKey';
@@ -8,6 +8,7 @@ import { LoadingLine } from '../../components/ui/Loaders';
 import { useSite, useSubject } from '../../lib/data';
 import { shuffle, type Q } from '../../lib/quiz';
 import { loadAnswers, loadV2, recordActivity, resetSubject, saveAnswer, saveSite, saveV2, toggleBookmark, type Answers } from '../../lib/storage';
+import { dueKeys, loadReview, recordReview } from '../../lib/review';
 import { subjectStats } from '../../lib/stats';
 import NotFound from '../NotFound';
 import ConfirmDialog from './ConfirmDialog';
@@ -20,6 +21,7 @@ import WeakSpots from './WeakSpots';
 
 const TABS: { id: Mode | 'mock'; label: string }[] = [
   { id: 'practice', label: 'Practice' },
+  { id: 'revise', label: 'Revise today' },
   { id: 'mock', label: 'Mock exam' },
   { id: 'mistakes', label: 'My mistakes' },
   { id: 'bookmarks', label: 'Bookmarks' },
@@ -28,6 +30,7 @@ const TABS: { id: Mode | 'mock'; label: string }[] = [
 
 const EMPTY: Record<Mode, [string, string]> = {
   practice: ['No questions match', 'Try another module or level.'],
+  revise: ['Nothing to revise today', 'A question you get wrong comes back here after 1 day, then 3, then 7. Get it right each time and it counts as learned.'],
   mistakes: ['No mistakes here yet', 'Questions you answer wrong show up here so you can retry them.'],
   bookmarks: ['No bookmarks yet', 'Tap the star on any question to save it here for quick revision.'],
   weak: ['All caught up', 'There are no questions left in this module.'],
@@ -53,27 +56,33 @@ function SubjectSkeleton() {
   );
 }
 
-type View = { mode: Mode; mod: number; diff: number; order?: string[]; snapshot: Answers; bookmarks: string[] };
+type View = { mode: Mode; mod: number; diff: number; order?: string[]; snapshot: Answers; bookmarks: string[]; due: string[] };
+const MODES = ['practice', 'revise', 'mistakes', 'bookmarks', 'weak'] as const;
 
 function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<typeof useSubject>['subject']>; questions: Q[] }) {
   const { reportUrl } = useSite();
   const byKey = useMemo(() => Object.fromEntries(questions.map((q) => [q.key, q])), [questions]);
   const [answers, setAnswers] = useState<Answers>(() => loadAnswers(subject.id));
   const [bookmarks, setBookmarks] = useState<string[]>(() => loadV2(subject.id).bookmarks);
-  const initialMode = (['practice', 'mistakes', 'bookmarks', 'weak'] as const).find((m) => m === loadV2(subject.id).lastMode) ?? 'practice';
+  const [params] = useSearchParams();
+  const [review, setReview] = useState(() => loadReview(subject.id));
+  // A link like #/s/sepm?mode=revise opens that mode; otherwise the last one used.
+  const initialMode = MODES.find((m) => m === params.get('mode')) ?? MODES.find((m) => m === loadV2(subject.id).lastMode) ?? 'practice';
   // The list is computed from a snapshot taken when the view changes, so answering a question
   // (for example getting a mistake right) doesn't make it vanish mid-session.
-  const [view, setView] = useState<View>(() => ({ mode: initialMode, mod: 0, diff: 0, snapshot: answers, bookmarks }));
+  const [view, setView] = useState<View>(() => ({ mode: initialMode, mod: 0, diff: 0, snapshot: answers, bookmarks, due: dueKeys(review, answers) }));
   const [pos, setPos] = useState(0);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [confirmReset, setConfirmReset] = useState(false);
 
   const list = useMemo(
-    () => practiceList(questions, view.snapshot, { mode: view.mode, mod: view.mod, diff: view.diff, order: view.order, bookmarks: view.bookmarks }),
+    () => practiceList(questions, view.snapshot, { mode: view.mode, mod: view.mod, diff: view.diff, order: view.order, bookmarks: view.bookmarks, due: view.due }),
     [questions, view],
   );
   const weak = useMemo(() => weakModules(questions, answers), [questions, answers]);
   const stats = subjectStats(questions, answers);
+  const known = useMemo(() => new Set(questions.map((x) => x.key)), [questions]);
+  const dueNow = useMemo(() => dueKeys(review, answers).filter((k) => known.has(k)).length, [review, answers, known]);
   const showWeakOverview = view.mode === 'weak' && !view.mod;
   const at = Math.max(0, Math.min(pos, list.length - 1));
   const q = list.length && !showWeakOverview ? byKey[list[at]] : undefined;
@@ -82,7 +91,8 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
 
   const change = useCallback((patch: Partial<View>) => {
     setView((v) => {
-      const next = { ...v, ...patch, snapshot: loadAnswers(subject.id), bookmarks: loadV2(subject.id).bookmarks };
+      const snapshot = loadAnswers(subject.id);
+      const next = { ...v, ...patch, snapshot, bookmarks: loadV2(subject.id).bookmarks, due: dueKeys(loadReview(subject.id), snapshot) };
       if (patch.mode) saveV2(subject.id, { lastMode: patch.mode });
       return next;
     });
@@ -94,6 +104,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
     if (!q || picked[q.key] !== undefined) return;
     const right = i === q.a;
     setPicked((p) => ({ ...p, [q.key]: i }));
+    setReview(recordReview(subject.id, q.key, right, loadAnswers(subject.id)[q.key]));
     saveAnswer(subject.id, q.key, right);
     recordActivity();
     saveSite({ lastSubject: subject.id });
@@ -143,7 +154,8 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
           {TABS.map((t) => {
             const on = t.id === view.mode;
             const cls = `relative inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition-colors ${on ? 'bg-accent text-accent-ink' : 'text-muted hover:text-text'}`;
-            const badge = t.id === 'bookmarks' && bookmarks.length ? <span className="ml-1.5 tabular-nums opacity-70">{bookmarks.length}</span> : null;
+            const n = t.id === 'bookmarks' ? bookmarks.length : t.id === 'revise' ? dueNow : 0;
+            const badge = n ? <span className="ml-1.5 tabular-nums opacity-70">{n}</span> : null;
             return t.id === 'mock'
               ? <Link key={t.id} to={`/s/${encodeURIComponent(subject.id)}/mock`} className={cls}>{t.label}</Link>
               : <button key={t.id} type="button" aria-current={on || undefined} onClick={() => change({ mode: t.id as Mode, mod: t.id === 'weak' ? 0 : view.mod })} className={cls}>{t.label}{badge}</button>;
@@ -200,7 +212,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
         </div>
 
         <aside className="grid content-start gap-5">
-          <ModuleProgress modules={subject.modules} qs={questions} answers={answers} />
+          <ModuleProgress modules={subject.modules} qs={questions} answers={answers} review={review} />
           {subject.tips && <TipsCard tips={subject.tips} />}
           <button type="button" onClick={() => setConfirmReset(true)} className="h-11 rounded-xl text-sm text-muted underline decoration-line underline-offset-4 hover:text-bad">Reset my progress for this subject</button>
         </aside>
@@ -216,6 +228,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
           resetSubject(subject.id);
           setAnswers({});
           setBookmarks([]);
+          setReview({});
           change({});
         }}
         onClose={() => setConfirmReset(false)}

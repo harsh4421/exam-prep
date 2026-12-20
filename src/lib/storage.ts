@@ -115,11 +115,12 @@ export function recordActivity(today: string = localDay()): Site {
   return s;
 }
 
-// Clears one subject's answers, bookmarks and mocks. Streaks and the daily goal are kept.
+// Clears one subject's answers, bookmarks, mocks and revision schedule. Streaks and the daily goal are kept.
 export function resetSubject(id: string) {
   try {
     localStorage.removeItem(`mcq:${id}`);
     localStorage.removeItem(`mcq:${id}:v2`);
+    localStorage.removeItem(`mcq:${id}:review`);
   } catch {
     /* nothing to clear */
   }

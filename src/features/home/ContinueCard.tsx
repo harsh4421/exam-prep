@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { ContinueTarget } from './continue';
 
-const MODE_NAME: Record<string, string> = { practice: 'Practice', mistakes: 'My mistakes', bookmarks: 'Bookmarks', weak: 'Weak spots' };
+const MODE_NAME: Record<string, string> = { practice: 'Practice', revise: 'Revise today', mistakes: 'My mistakes', bookmarks: 'Bookmarks', weak: 'Weak spots' };
 
 export default function ContinueCard({ target }: { target: ContinueTarget }) {
   const id = encodeURIComponent(target.subject.id);

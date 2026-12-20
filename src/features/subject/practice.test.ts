@@ -45,3 +45,9 @@ test('weakModules ignores modules under 5 attempts and sorts by accuracy', () =>
     { m: 1, attempted: 5, accuracy: 80 },
   ]);
 });
+
+test('revise mode shows only the questions due today, still filtered by module and level', () => {
+  expect(practiceList(QS, {}, { mode: 'revise', mod: 0, diff: 0, due: ['d', 'a', 'zz'] })).toEqual(['a', 'd']);
+  expect(practiceList(QS, {}, { mode: 'revise', mod: 2, diff: 0, due: ['d', 'a'] })).toEqual(['d']);
+  expect(practiceList(QS, {}, { mode: 'revise', mod: 0, diff: 0 })).toEqual([]);
+});

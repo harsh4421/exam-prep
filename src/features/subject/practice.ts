@@ -1,12 +1,12 @@
 import type { Q } from '../../lib/quiz';
 import type { Answers } from '../../lib/storage';
 
-export type Mode = 'practice' | 'mistakes' | 'bookmarks' | 'weak';
-export type ListOpts = { mode: Mode; mod: number; diff: number; order?: string[]; bookmarks?: string[] };
+export type Mode = 'practice' | 'revise' | 'mistakes' | 'bookmarks' | 'weak';
+export type ListOpts = { mode: Mode; mod: number; diff: number; order?: string[]; bookmarks?: string[]; due?: string[] };
 
 // The question keys to show for a mode and filters, in the order to show them.
 export function practiceList(qs: Q[], answers: Answers, o: ListOpts): string[] {
-  const marked = o.mode === 'bookmarks' ? new Set(o.bookmarks ?? []) : null;
+  const marked = o.mode === 'bookmarks' ? new Set(o.bookmarks ?? []) : o.mode === 'revise' ? new Set(o.due ?? []) : null;
   const pool = qs.filter((q) =>
     (!o.mod || q.m === o.mod) &&
     (!o.diff || q.d === o.diff) &&

@@ -10,16 +10,18 @@ import StarBorder from '../../components/ui/StarBorder';
 import Skeleton from '../../components/Skeleton';
 import { useQuestionsFor, useSubjects } from '../../lib/data';
 import { loadAnswers, loadSite, localDay } from '../../lib/storage';
+import { dueKeys, loadReview } from '../../lib/review';
 import { subjectStats } from '../../lib/stats';
 import ActivityTile from './ActivityTile';
 import ContinueCard from './ContinueCard';
 import { continueTarget } from './continue';
+import ReviseCard from './ReviseCard';
 import SubjectCard from './SubjectCard';
 import TodayTile from './TodayTile';
 
 const STEPS = [
   { title: 'Practise', body: 'Pick a subject and answer one question at a time. Every answer comes with the reason behind it.' },
-  { title: 'Fix what you missed', body: 'My mistakes, Weak spots and Bookmarks gather the questions that need another look.' },
+  { title: 'Fix what you missed', body: 'Questions you get wrong come back after 1, 3 and 7 days in Revise today, and each module shows how ready you are.' },
   { title: 'Test yourself', body: 'Take a 20-question mock that draws from every module, then watch your scores climb.' },
 ];
 
@@ -39,6 +41,11 @@ export default function Home() {
   const totalQuestions = Object.values(qs).reduce((n, q) => n + q.length, 0);
   const totalModules = subjects.reduce((n, s) => n + s.modules.length, 0);
   const topics = [...new Set(subjects.flatMap((s) => s.modules))];
+  // Only count due questions that still exist in the subject's file.
+  const dueBySubject = subjects.filter((s) => qs[s.id]).map((s) => {
+    const keys = new Set(qs[s.id].map((q) => q.key));
+    return { subject: s, due: dueKeys(loadReview(s.id), loadAnswers(s.id), today).filter((k) => keys.has(k)).length };
+  });
 
   const target = cont?.subject ?? subjects[0];
   const enc = target ? encodeURIComponent(target.id) : '';
@@ -95,6 +102,7 @@ export default function Home() {
       <section aria-labelledby="subjects-h">
         <h2 id="subjects-h" className="sr-only">Subjects and progress</h2>
         {cont && <ContinueCard target={cont} />}
+        <ReviseCard items={dueBySubject} />
         {status === 'loading' && <LoadingLine label="Loading your subjects" />}
         {status === 'error' && <p className="rounded-2xl border border-bad/40 bg-surface p-5 text-bad">Subjects couldn’t load. Check your connection and refresh the page.</p>}
         <BentoGrid className="grid gap-4 md:grid-cols-6">

@@ -1,26 +1,46 @@
 import CometDial from '../../components/ui/CometDial';
 import type { Q } from '../../lib/quiz';
+import { readiness, type Review } from '../../lib/review';
 import type { Answers } from '../../lib/storage';
 
-// One dial per module: how much of it you have attempted. The small line shows right answers out of questions.
-export default function ModuleProgress({ modules, qs, answers }: { modules: string[]; qs: Q[]; answers: Answers }) {
+/** The module to flag as weakest: lowest readiness among modules with at least `min` answers. */
+export function weakestModule(modules: string[], qs: Q[], answers: Answers, review: Review, min = 5): number | null {
+  let best: number | null = null, bestR = Infinity;
+  modules.forEach((_, i) => {
+    const mq = qs.filter((q) => q.m === i + 1);
+    if (mq.filter((q) => q.key in answers).length < min) return;
+    const r = readiness(mq, answers, review);
+    if (r < bestR) { bestR = r; best = i + 1; }
+  });
+  return best;
+}
+
+// One dial per module: how ready you are, meaning questions you got right and don't need to revise yet,
+// out of all its questions. The small line shows how much you've tried and what is due for revision.
+export default function ModuleProgress({ modules, qs, answers, review }: { modules: string[]; qs: Q[]; answers: Answers; review: Review }) {
+  const weakest = weakestModule(modules, qs, answers, review);
   return (
     <section className="rounded-3xl border border-line bg-surface/80 p-5 backdrop-blur-sm">
-      <h2 className="font-display text-lg font-bold">Progress by module</h2>
+      <h2 className="font-display text-lg font-bold">Readiness by module</h2>
+      <p className="mt-1 text-sm text-muted">Questions you got right and don’t need to revise yet.</p>
       <ul className="mt-4 grid gap-3">
         {modules.map((name, i) => {
           const mq = qs.filter((q) => q.m === i + 1);
           const done = mq.filter((q) => q.key in answers).length;
-          const right = mq.filter((q) => answers[q.key] === 1).length;
-          const pct = mq.length ? done / mq.length : 0;
+          const ready = readiness(mq, answers, review);
+          const pct = Math.round(ready * 100);
+          const color = ready >= 0.8 ? 'var(--ok)' : 'var(--accent)';
           return (
             <li key={i} className="flex items-center gap-3.5 rounded-2xl bg-surface-2/60 p-3">
-              <CometDial value={pct} size={64} color={pct >= 1 ? 'var(--ok)' : 'var(--accent)'} label={`Module ${i + 1}: ${Math.round(pct * 100)}% attempted`}>
-                <span className="text-xs tabular-nums">{Math.round(pct * 100)}%</span>
+              <CometDial value={ready} size={64} color={color} label={`Module ${i + 1}: ${pct}% ready`}>
+                <span className="text-xs tabular-nums">{pct}%</span>
               </CometDial>
               <div className="min-w-0 text-sm">
-                <p className="font-semibold leading-snug">{i + 1}. {name}</p>
-                <p className="mt-0.5 text-muted tabular-nums" title="Correct / questions">{right} right · {done}/{mq.length} done</p>
+                <p className="font-semibold leading-snug">
+                  {i + 1}. {name}
+                  {weakest === i + 1 && <span className="ml-2 inline-block rounded-md bg-bad/15 px-1.5 py-0.5 align-middle text-xs font-semibold text-bad">Weakest</span>}
+                </p>
+                <p className="mt-0.5 text-muted tabular-nums">{done}/{mq.length} tried</p>
               </div>
             </li>
           );
