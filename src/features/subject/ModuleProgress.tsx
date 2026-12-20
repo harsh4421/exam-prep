@@ -23,7 +23,7 @@ export default function ModuleProgress({ modules, qs, answers, review }: { modul
     <section className="rounded-3xl border border-line bg-surface/80 p-5 backdrop-blur-sm">
       <h2 className="font-display text-lg font-bold">Readiness by module</h2>
       <p className="mt-1 text-sm text-muted">Questions you got right and don’t need to revise yet.</p>
-      <ul className="mt-4 grid gap-3">
+      <ul className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-1 lg:gap-3">
         {modules.map((name, i) => {
           const mq = qs.filter((q) => q.m === i + 1);
           const done = mq.filter((q) => q.key in answers).length;
@@ -31,7 +31,7 @@ export default function ModuleProgress({ modules, qs, answers, review }: { modul
           const pct = Math.round(ready * 100);
           const color = ready >= 0.8 ? 'var(--ok)' : 'var(--accent)';
           return (
-            <li key={i} className="flex items-center gap-3.5 rounded-2xl bg-surface-2/60 p-3">
+            <li key={i} className="flex flex-col items-start gap-2 rounded-2xl bg-surface-2/60 p-3 lg:flex-row lg:items-center lg:gap-3.5">
               <CometDial value={ready} size={64} color={color} label={`Module ${i + 1}: ${pct}% ready`}>
                 <span className="text-xs tabular-nums">{pct}%</span>
               </CometDial>

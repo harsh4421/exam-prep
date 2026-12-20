@@ -32,6 +32,9 @@ export default function FluxLines({ intensity = 1 }: { intensity?: number }) {
       (Math.sin(x * 0.0042 + t * 0.21) + Math.cos(y * 0.0051 - t * 0.17) + Math.sin((x + y) * 0.0029 + t * 0.11) + Math.cos((x - y) * 0.0035 - t * 0.09)) * 1.35;
 
     function resize() {
+      // Phones fire resize when the address bar slides in or out while scrolling: ignore
+      // those small height changes so the lines don't restart on every scroll.
+      if (w && window.innerWidth === w && Math.abs(window.innerHeight - h) < 160) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = window.innerWidth; h = window.innerHeight;
       canvas!.width = Math.round(w * dpr); canvas!.height = Math.round(h * dpr);

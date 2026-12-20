@@ -34,7 +34,7 @@ export default function JellyRadio<T extends string | number>({ label, options, 
             tabIndex={i === tab ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => key(e, i)}
-            className={`jelly-chip h-9 rounded-full text-sm font-semibold ${on ? 'jelly-on bg-accent text-accent-ink' : 'bg-surface-2 text-muted hover:text-text'}`}
+            className={`jelly-chip h-11 pointer-fine:h-9 rounded-full text-sm font-semibold ${on ? 'jelly-on bg-accent text-accent-ink' : 'bg-surface-2 text-muted hover:text-text'}`}
           >
             {o.label}
           </button>

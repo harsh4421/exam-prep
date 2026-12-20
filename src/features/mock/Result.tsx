@@ -20,7 +20,7 @@ export default function Result({ record, state, byKey, modules, onMistakes, onNe
   // Only answered-and-wrong questions are saved as mistakes; unanswered ones aren't.
   const wrong = state.ids.filter((k) => k in state.ans && state.ans[k] !== byKey[k].a).length;
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       {pct >= 85 && <Confetti />}
       <section className="rounded-3xl border border-line bg-surface/85 p-6 text-center sm:p-10">
         <p className="text-muted">Mock exam result</p>
@@ -43,7 +43,7 @@ export default function Result({ record, state, byKey, modules, onMistakes, onNe
           {Object.entries(record.byModule).map(([m, [c, n]]) => (
             <li key={m}>
               <div className="flex justify-between gap-3 text-sm">
-                <span className="truncate">{m}. {modules[+m - 1]}</span>
+                <span className="min-w-0">{m}. {modules[+m - 1]}</span>
                 <span className="shrink-0 tabular-nums text-muted">{c}/{n}</span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">

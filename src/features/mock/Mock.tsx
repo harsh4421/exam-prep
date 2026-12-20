@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePageTitle } from '../../lib/usePageTitle';
 import { Link, useNavigate, useParams } from 'react-router';
 import Skeleton from '../../components/Skeleton';
 import Swipe from '../../components/Swipe';
@@ -60,7 +61,7 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
   }, [st, m]);
   const sid = encodeURIComponent(subject.id);
 
-  useEffect(() => { document.title = `Mock exam · ${subject.name} · sprint`; }, [subject.name]);
+  usePageTitle(`Mock exam · ${subject.name} · sprint`);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [m.result]);
 
   const back = (

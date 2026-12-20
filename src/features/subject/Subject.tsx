@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePageTitle } from '../../lib/usePageTitle';
 import { Link, useParams, useSearchParams } from 'react-router';
 import CountUp from '../../components/ui/CountUp';
 import Swipe from '../../components/Swipe';
@@ -72,6 +73,14 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
   // (for example getting a mistake right) doesn't make it vanish mid-session.
   const [view, setView] = useState<View>(() => ({ mode: initialMode, mod: 0, diff: 0, snapshot: answers, bookmarks, due: dueKeys(review, answers) }));
   const [pos, setPos] = useState(0);
+  // On phones the mode tabs scroll sideways: keep the chosen one in view.
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = tabsRef.current, tab = nav?.querySelector<HTMLElement>('[aria-current]');
+    if (!nav || !tab) return;
+    const left = tab.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    nav.scrollLeft = Math.max(0, left - (nav.clientWidth - tab.offsetWidth) / 2);
+  }, [view.mode]);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -87,7 +96,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
   const at = Math.max(0, Math.min(pos, list.length - 1));
   const q = list.length && !showWeakOverview ? byKey[list[at]] : undefined;
 
-  useEffect(() => { document.title = `${subject.name} · sprint`; }, [subject.name]);
+  usePageTitle(`${subject.name} · sprint`);
 
   const change = useCallback((patch: Partial<View>) => {
     setView((v) => {
@@ -149,7 +158,7 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
         </dl>
       </header>
 
-      <nav aria-label="Modes" className="-mx-4 mt-4 overflow-x-auto px-4 [scrollbar-width:none]">
+      <nav ref={tabsRef} aria-label="Modes" className="-mx-4 mt-4 overflow-x-auto px-4 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] sm:[mask-image:none]">
         <div className="flex w-max gap-1 rounded-2xl border border-line bg-surface/70 p-1 backdrop-blur-sm">
           {TABS.map((t) => {
             const on = t.id === view.mode;

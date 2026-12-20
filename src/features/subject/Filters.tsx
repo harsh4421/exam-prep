@@ -11,7 +11,7 @@ export default function Filters({ modules, mod, diff, onMod, onDiff, showLevel =
   const [open, setOpen] = useState(false);
   const summary = [mod ? `Module ${mod}` : 'All modules', showLevel ? (diff ? LEVEL[diff as 1 | 2 | 3] : 'All levels') : null].filter(Boolean).join(', ');
   return (
-    <div className="rounded-3xl border border-line bg-surface/80 backdrop-blur-sm">
+    <div className="relative z-20 rounded-3xl border border-line bg-surface/80 backdrop-blur-sm">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

@@ -68,7 +68,7 @@ export default function ModulePicker({ modules, value, onChange, className = '' 
           tabIndex={-1}
           aria-activedescendant={`${id}-o${active}`}
           onKeyDown={listKey}
-          className="pick-pop absolute left-0 top-full z-30 mt-2 max-h-72 w-[min(92vw,26rem)] overflow-auto rounded-2xl border border-line bg-surface p-1.5 outline-none"
+          className="pick-pop absolute left-0 top-full z-30 mt-2 max-h-72 w-full md:w-[min(92vw,26rem)] overflow-auto rounded-2xl border border-line bg-surface p-1.5 outline-none"
         >
           {Array.from({ length: last + 1 }, (_, m) => (
             <li
