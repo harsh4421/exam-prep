@@ -1,15 +1,20 @@
 import { expect, test } from 'vitest';
-import { INTERACTIVE, isInteractive, spring, trailWidth } from './cursorMath';
+import { INTERACTIVE, follow, isInteractive, spring } from './cursorMath';
 
-test('the trail tapers from the head to nothing at the tail', () => {
-  const w = [0, 5, 10, 15, 19].map((i) => trailWidth(i, 20, 1));
-  expect(w).toEqual([...w].sort((a, b) => b - a));
-  expect(w[0]).toBeGreaterThan(w[4]);
-  expect(trailWidth(19, 20, 1)).toBeGreaterThan(0);
+test('the dot glides to the pointer without ever overshooting it', () => {
+  let x = 0;
+  const seen: number[] = [];
+  for (let i = 0; i < 60; i++) { x = follow(x, 100, 16.7); seen.push(x); }
+  expect(seen).toEqual([...seen].sort((a, b) => a - b)); // only ever moves towards the pointer
+  expect(Math.max(...seen)).toBeLessThanOrEqual(100);
+  expect(x).toBeCloseTo(100, 1);
 });
 
-test('the trail thins over interactive things', () => {
-  expect(trailWidth(3, 20, 0.35)).toBeCloseTo(trailWidth(3, 20, 1) * 0.35);
+test('the dot covers the same distance whatever the frame rate', () => {
+  let fast = 0, slow = 0;
+  for (let i = 0; i < 4; i++) fast = follow(fast, 100, 8.35);
+  for (let i = 0; i < 2; i++) slow = follow(slow, 100, 16.7);
+  expect(fast).toBeCloseTo(slow, 5);
 });
 
 test('links, buttons, form fields and the custom radios and options count as interactive', () => {
