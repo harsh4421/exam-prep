@@ -248,3 +248,11 @@ kbd { font-family: inherit; }
 @keyframes sig-fill { to { fill-opacity: 1; stroke-width: 0; } }
 @keyframes sig-swash { to { stroke-dashoffset: 0; } }
 @keyframes sig-dot { to { opacity: 1; transform: none; } }
+
+/* Calm cursor dot: follows the pointer, shrinks over links and buttons. */
+.calm-dot { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; transition: opacity 200ms ease; }
+.calm-dot > span {
+  position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 999px;
+  background: var(--accent); opacity: 0.55; transition: transform 200ms ease;
+}
+.calm-dot[data-small='true'] > span { transform: scale(0.5); }
