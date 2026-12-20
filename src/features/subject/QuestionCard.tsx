@@ -81,13 +81,17 @@ export default function QuestionCard({ q, n, total, picked, reveal, onPick, book
             transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
             className="overflow-hidden"
           >
-            <div role="status" className={`mt-5 rounded-2xl border-l-4 bg-surface-2/70 p-4 ${picked === q.a ? 'border-ok' : 'border-bad'}`}>
+            <div className={`mt-5 rounded-2xl border-l-4 bg-surface-2/70 p-4 ${picked === q.a ? 'border-ok' : 'border-bad'}`}>
               <p className="font-semibold">{picked === q.a ? 'Correct.' : `Not quite. The answer is ${'ABCD'[q.a]}.`}</p>
               {q.e && <p className="mt-1 text-muted">{q.e}</p>}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Read aloud by screen readers: the region is on the page before an answer is picked, so the change is announced. */}
+      <p aria-live="polite" className="sr-only">
+        {reveal && picked !== undefined ? `${picked === q.a ? 'Correct.' : `Not quite. The answer is ${'ABCD'[q.a]}: ${q.o[q.a]}.`} ${q.e ?? ''}` : ''}
+      </p>
       {report && (
         <p className="mt-4 text-right text-sm">
           <a href={report} target="_blank" rel="noopener noreferrer" className="text-muted underline decoration-line underline-offset-4 hover:text-text">Report a mistake</a>

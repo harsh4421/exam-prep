@@ -1,5 +1,6 @@
 // Rotating word with a highlighter stroke. Inspired by React Bits "Rotating Text"; written from scratch for this site.
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion} from 'motion/react';
+import { useReducedMotion } from '../../lib/motion';
 import { useEffect, useState } from 'react';
 
 export default function RotatingText({ words, interval = 2200 }: { words: string[]; interval?: number }) {

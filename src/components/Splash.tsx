@@ -1,6 +1,6 @@
 // Opening screen: "sprint." assembles itself out of particles while the subjects load, then fades into the page.
 // Inspired by React Bits Pro "Particle Text"; written from scratch for this site.
-// Shown once per visit, skipped with reduced motion, skippable by click or key, and it never waits longer than the data needs
+// Shown once per visit and only on the home page (a shared link to a subject opens straight away), skipped with reduced motion or Calm mode, skippable by click or key, and it never waits longer than the data needs
 // (a short minimum so the word can form, a hard maximum so a slow connection is never held up).
 import { useEffect, useRef, useState } from 'react';
 import { probeColor } from '../lib/color';
@@ -15,12 +15,17 @@ const SEEN = 'sprint:splash';
 
 type Part = { tx: number; ty: number; x: { x: number; v: number }; y: { x: number; v: number }; c: number; r: number };
 
+/** The home page is the only place the splash plays. */
+export function isHomeHash(hash: string) {
+  return hash === '' || hash === '#' || hash === '#/';
+}
+
 function alreadySeen() {
   try { return sessionStorage.getItem(SEEN) === '1'; } catch { return false; }
 }
 
 export default function Splash() {
-  const [show, setShow] = useState(() => !alreadySeen() && !prefersReducedMotion());
+  const [show, setShow] = useState(() => isHomeHash(window.location.hash) && !alreadySeen() && !prefersReducedMotion());
   const [leaving, setLeaving] = useState(false);
   const { status } = useSubjects();
   const ready = status !== 'loading';

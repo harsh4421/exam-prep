@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import ElectricLogo from './ui/ElectricLogo';
+import CalmToggle from './CalmToggle';
 import ThemeToggle from './ThemeToggle';
 
 export default function Header() {
@@ -18,8 +19,9 @@ export default function Header() {
         <ElectricLogo size={38} live={live} decorative />
         <span aria-hidden="true">sprint<span className="text-accent">.</span></span>
       </Link>
-      <div className="flex items-center gap-4">
-        <span className="hidden text-muted sm:inline">MCQ practice</span>
+      <div className="flex items-center gap-2 sm:gap-3">
+        <span className="mr-1 hidden text-muted sm:inline">MCQ practice</span>
+        <CalmToggle />
         <ThemeToggle />
       </div>
     </header>

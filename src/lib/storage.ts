@@ -7,6 +7,7 @@ export type MockState = { ids: string[]; ans: Record<string, number>; flags: str
 export type V2 = { bookmarks: string[]; mocks: MockRecord[]; lastMode?: string; inProgressMock?: MockState };
 export type Site = {
   theme?: 'dark' | 'light';
+  calm?: boolean;
   streak: { lastDay: string; count: number };
   daily: { day: string; answered: number; goal: number };
   lastSubject?: string;

@@ -1,5 +1,6 @@
 // Short paper-confetti fall for great mock scores. Lightweight DOM pieces, no canvas or library.
-import { motion, useReducedMotion } from 'motion/react';
+import { motion} from 'motion/react';
+import { useReducedMotion } from '../../lib/motion';
 import { useMemo } from 'react';
 
 const COLORS = ['var(--hl)', 'var(--accent)', 'var(--ok)', 'var(--pink)', 'var(--info)'];

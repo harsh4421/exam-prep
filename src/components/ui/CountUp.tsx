@@ -1,5 +1,6 @@
 // Number that counts up when it appears. Inspired by React Bits "Count Up"; written from scratch for this site.
-import { animate, useInView, useReducedMotion } from 'motion/react';
+import { animate, useInView} from 'motion/react';
+import { useReducedMotion } from '../../lib/motion';
 import { useEffect, useRef, useState } from 'react';
 
 export default function CountUp({ to, duration = 1, suffix = '' }: { to: number; duration?: number; suffix?: string }) {

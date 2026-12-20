@@ -149,6 +149,14 @@ button:disabled { cursor: not-allowed; }
   .marquee { overflow-x: auto; }
 }
 
+/* Calm mode: the student's own switch, same rules as the device setting. Colour fades stay so hover still shows. */
+html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+html[data-calm] .aurora::before, html[data-calm] .aurora::after { animation: none; }
+html[data-calm] .marquee-track, html[data-calm] .star-border::before, html[data-calm] .tt-svg text { animation: none; }
+html[data-calm] .jelly-chip, html[data-calm] .fs-plane, html[data-calm] .fs-label, html[data-calm] .fs-check, html[data-calm] .pick-pop { transition: none; animation: none; }
+html[data-calm] .marquee { overflow-x: auto; }
+html[data-calm] .flux-lines { display: none; }
+
 
 /* ---- Buttons: roles only, so both themes stay readable ---- */
 .btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; transition: background-color 0.2s, transform 0.15s; }

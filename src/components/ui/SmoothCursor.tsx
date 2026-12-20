@@ -3,16 +3,17 @@
 // Over links and buttons it shrinks so it never covers what you are about to click.
 // When the dot has caught up with the pointer the animation stops completely.
 import { useEffect, useRef } from 'react';
-import { prefersReducedMotion } from '../../lib/motion';
+import { useReducedMotion } from '../../lib/motion';
 import { follow, isInteractive } from './cursorMath';
 
 export default function SmoothCursor() {
   const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const dot = ref.current;
     const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches;
-    if (!dot || !fine || prefersReducedMotion()) return;
+    if (!dot || !fine || reduce) return;
 
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0, last = 0, shown = false;
 
@@ -40,8 +41,9 @@ export default function SmoothCursor() {
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', move);
       document.documentElement.removeEventListener('pointerleave', leave);
+      dot.style.opacity = '0'; // hidden again if Calm mode is switched on
     };
-  }, []);
+  }, [reduce]);
 
   return (
     <div ref={ref} aria-hidden="true" className="calm-dot" style={{ opacity: 0 }}>

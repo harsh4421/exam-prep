@@ -1,6 +1,7 @@
 // Card with a pointer-following glow and a gentle tilt on devices that hover.
 // Inspired by React Bits "Spotlight Card" and "Tilted Card"; written from scratch for this site.
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+import { motion, useMotionValue, useSpring } from 'motion/react';
+import { useReducedMotion } from '../../lib/motion';
 import { useRef, type ReactNode } from 'react';
 
 const canHover = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;

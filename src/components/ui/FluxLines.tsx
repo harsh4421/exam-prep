@@ -3,7 +3,7 @@
 // Reduced motion gets one still frame. Pauses when the tab is hidden. Colours come from the palette.
 import { useEffect, useRef } from 'react';
 import { probeColor as probe, type RGB } from '../../lib/color';
-import { prefersReducedMotion } from '../../lib/motion';
+import { useReducedMotion } from '../../lib/motion';
 
 type P = { x: number; y: number; age: number; life: number; sp: number; mix: number; tr: number[] };
 
@@ -12,12 +12,12 @@ const CHUNKS = 8; // a streak is drawn as this many strokes, brighter towards th
 
 export default function FluxLines({ intensity = 1 }: { intensity?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const still = useReducedMotion();
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    const still = prefersReducedMotion();
     let w = 0, h = 0, raf = 0, t = 0;
     let A: RGB = [143, 124, 255], B: RGB = [61, 180, 255], dark = true;
     let ps: P[] = [];
@@ -100,7 +100,7 @@ export default function FluxLines({ intensity = 1 }: { intensity?: number }) {
       cancelAnimationFrame(raf); theme.disconnect();
       window.removeEventListener('resize', resize);
     };
-  }, [intensity]);
+  }, [intensity, still]);
 
-  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 h-full w-full" style={{ zIndex: -1, opacity: 0.3 + 0.55 * Math.min(1, intensity) }} />;
+  return <canvas ref={ref} aria-hidden="true" className="flux-lines pointer-events-none fixed inset-0 h-full w-full" style={{ zIndex: -1, opacity: 0.3 + 0.55 * Math.min(1, intensity) }} />;
 }

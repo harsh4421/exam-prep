@@ -1,5 +1,6 @@
 // Small burst of lines when an answer is right. Inspired by React Bits "Click Spark"; written from scratch for this site.
-import { motion, useReducedMotion } from 'motion/react';
+import { motion} from 'motion/react';
+import { useReducedMotion } from '../../lib/motion';
 
 export default function Spark({ color = 'var(--hl)' }: { color?: string }) {
   const reduce = useReducedMotion();
