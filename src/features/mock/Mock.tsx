@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePageTitle } from '../../lib/usePageTitle';
+import { useKeys } from '../../lib/useKeys';
 import { Link, useNavigate, useParams } from 'react-router';
 import Skeleton from '../../components/Skeleton';
 import Swipe from '../../components/Swipe';
@@ -46,19 +47,15 @@ function MockView({ subject, questions }: { subject: Subject; questions: Q[] }) 
 
   // Same shortcuts as practice: A–D or 1–4 answer, arrows move.
   const st = m.state;
-  useEffect(() => {
+  useKeys((e) => {
     if (!st) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input,select,textarea,dialog,[role=listbox],[role=radio]'))) return;
-      const k = e.key.toLowerCase();
-      const i = k.length === 1 ? Math.max('abcd'.indexOf(k), '1234'.indexOf(k)) : -1;
-      if (i >= 0) { m.answer(i); e.preventDefault(); }
-      else if (e.key === 'ArrowRight') m.go(st!.pos + 1);
-      else if (e.key === 'ArrowLeft') m.go(st!.pos - 1);
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [st, m]);
+    if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input,select,textarea,dialog,[role=listbox],[role=radio]'))) return;
+    const k = e.key.toLowerCase();
+    const i = k.length === 1 ? Math.max('abcd'.indexOf(k), '1234'.indexOf(k)) : -1;
+    if (i >= 0) { m.answer(i); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') m.go(st!.pos + 1);
+    else if (e.key === 'ArrowLeft') m.go(st!.pos - 1);
+  });
   const sid = encodeURIComponent(subject.id);
 
   usePageTitle(`Mock exam · ${subject.name} · sprint`);

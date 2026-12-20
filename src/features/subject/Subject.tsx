@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePageTitle } from '../../lib/usePageTitle';
+import { useKeys } from '../../lib/useKeys';
 import { Link, useParams, useSearchParams } from 'react-router';
 import CountUp from '../../components/ui/CountUp';
 import Swipe from '../../components/Swipe';
@@ -125,18 +126,14 @@ function SubjectView({ subject, questions }: { subject: NonNullable<ReturnType<t
     if (window.innerWidth < 768) document.getElementById('question')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, [list.length]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input,select,textarea,dialog,[role=listbox],[role=radio]'))) return;
-      const k = e.key.toLowerCase();
-      const i = 'abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : '1234'.indexOf(k);
-      if (i >= 0 && k.length === 1) { pick(i); e.preventDefault(); }
-      else if (e.key === 'ArrowRight') go(1);
-      else if (e.key === 'ArrowLeft') go(-1);
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [pick, go]);
+  useKeys((e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input,select,textarea,dialog,[role=listbox],[role=radio]'))) return;
+    const k = e.key.toLowerCase();
+    const i = 'abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : '1234'.indexOf(k);
+    if (i >= 0 && k.length === 1) { pick(i); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') go(1);
+    else if (e.key === 'ArrowLeft') go(-1);
+  });
 
   const navBtn = 'h-12 flex-1 rounded-xl font-semibold transition-opacity disabled:opacity-40 md:flex-none md:px-6';
 
