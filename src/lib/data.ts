@@ -1,7 +1,7 @@
 // Loads subjects.json and a subject's CSV from public/subjects at runtime,
 // so adding a subject never needs a code change.
 import { useEffect, useState } from 'react';
-import { parseCSV, shuffleOptions, toQuestions, type Q } from './quiz';
+import { arrangeOptions, parseCSV, toQuestions, type Q } from './quiz';
 
 export type Subject = {
   id: string;
@@ -61,7 +61,7 @@ export function useSubject(rawId: string | undefined): SubjectState {
       if (!subject) return live && setState({ status: 'notfound', questions: [] });
       const { questions, errors } = toQuestions(parseCSV(await getText('subjects/' + subject.file)), subject.modules.length);
       errors.forEach((e) => console.warn(`${subject.file} ${e}`));
-      if (live) setState({ status: 'ok', subject, questions: questions.map(shuffleOptions) });
+      if (live) setState({ status: 'ok', subject, questions: arrangeOptions(questions) });
     })().catch(() => live && setState({ status: 'error', questions: [] }));
     return () => { live = false; };
   }, [id]);

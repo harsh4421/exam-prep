@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import Mock from './Mock';
 import Result from './Result';
 import { loadV2, saveV2 } from '../../lib/storage';
-import { parseCSV, toQuestions } from '../../lib/quiz';
+import { arrangeOptions, parseCSV, shuffleOptions, toQuestions } from '../../lib/quiz';
 
 const SUBJECTS = [{ id: 't', name: 'Test', file: 't.csv', modules: ['One'] }];
 const CSV = 'module,level,question,a,b,c,d,answer,explanation\n' +
@@ -35,7 +35,10 @@ test('keys A–D answer and arrows move in a mock', async () => {
   renderMock();
   await screen.findByRole('button', { name: 'Quit mock' });
   fireEvent.keyDown(window, { key: 'b' });
-  await waitFor(() => expect(Object.values(loadV2('t').inProgressMock!.ans)).toEqual([1]));
+  // Saved as the option's place in the file, so a later change of option order can't move it.
+  const shown = arrangeOptions(QS)[0];
+  await waitFor(() => expect(loadV2('t').inProgressMock!.ans).toEqual({ [QS[0].key]: shown.p![1] }));
+  expect(loadV2('t').inProgressMock!.orig).toBe(true);
   fireEvent.keyDown(window, { key: 'ArrowRight' });
   await waitFor(() => expect(loadV2('t').inProgressMock!.pos).toBe(1));
 });
@@ -78,4 +81,14 @@ test('a mock started before the time limit existed keeps counting up', async () 
   renderMock();
   expect(await screen.findByRole('timer', { name: 'Time taken' })).toBeInTheDocument();
   expect(loadV2('t').inProgressMock).toBeDefined();
+});
+
+test('a mock saved under the old option order keeps each answer on the option the student picked', async () => {
+  const old = shuffleOptions(QS[0]);
+  const pickedText = old.o.find((t) => t !== old.o[arrangeOptions(QS)[0].o.indexOf(t)])!;
+  saveV2('t', { inProgressMock: { ids: QS.map((q) => q.key), ans: { [QS[0].key]: old.o.indexOf(pickedText) }, flags: [], pos: 0, start: Date.now(), done: false } });
+  renderMock();
+  const btn = (await screen.findByText(pickedText)).closest('button')!;
+  expect(btn).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
 });

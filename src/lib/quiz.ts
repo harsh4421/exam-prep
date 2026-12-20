@@ -1,7 +1,8 @@
 // Core quiz logic: CSV parsing, question loading, option shuffling and mock-exam selection.
 // A typed port of the original lib.js; behaviour is unchanged so stored progress keys stay valid.
 
-export type Q = { key: string; m: number; d: 1 | 2 | 3; q: string; o: string[]; a: number; e: string };
+// p: where each shown option sits in the original file (shown option i is file option p[i]); set by arrangeOptions.
+export type Q = { key: string; m: number; d: 1 | 2 | 3; q: string; o: string[]; a: number; e: string; p?: number[] };
 export type Rows = string[][] & { openQuoteRow?: number };
 
 const LEVELS: Record<string, 1 | 2 | 3> = { easy: 1, medium: 2, tough: 3 };
@@ -102,16 +103,61 @@ export function shuffle<T>(arr: T[], rand: () => number): T[] {
 // Options that only make sense in last place, because they refer to the options before them.
 export const PINNED = /^(all|none) of (the above|these)\b/i;
 
-// Stable per-question option order, seeded from the question's key. Pinned options stay at the end, in their order.
-// Questions without pinned options shuffle exactly as they always have, so saved mock answers keep pointing at the same option.
-export function shuffleOptions(q: Q): Q {
+// The option order the site used before arrangeOptions, seeded from the question's key. Pinned options stay at the end.
+// Kept so a mock saved under that order can be moved to the new one.
+export function legacyOrder(q: Q): number[] {
   const rand = lcg(parseInt(q.key, 16));
   rand();
   const pinned = [0, 1, 2, 3].filter((i) => PINNED.test(q.o[i]));
-  const p = pinned.length
+  return pinned.length
     ? [...shuffle([0, 1, 2, 3].filter((i) => !pinned.includes(i)), rand), ...pinned]
     : shuffle([0, 1, 2, 3], rand);
+}
+
+export function shuffleOptions(q: Q): Q {
+  const p = legacyOrder(q);
   return { ...q, o: p.map((x) => q.o[x]), a: p.indexOf(q.a) };
+}
+
+// A good small generator, seeded from the question's key, for the order of the wrong options.
+function mulberry(seed: number) {
+  let t = seed >>> 0;
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Puts the options of a whole subject in order so that, in every module, the right answer is A, B, C and D
+// about equally often and never the same letter three times in a row. The order depends only on the file,
+// so it is the same on every visit. Pinned options ("All of the above") stay at the end.
+export function arrangeOptions(qs: Q[]): Q[] {
+  const seen: Record<number, { counts: number[]; last: number[] }> = {};
+  return qs.map((q) => {
+    const rand = mulberry(parseInt(hashText(q.key), 16));
+    const pinned = [0, 1, 2, 3].filter((i) => PINNED.test(q.o[i]));
+    const free = [0, 1, 2, 3].filter((i) => !pinned.includes(i));
+    const t = seen[q.m] ?? (seen[q.m] = { counts: [0, 0, 0, 0], last: [] });
+    let slot: number;
+    if (pinned.includes(q.a)) {
+      slot = free.length + pinned.indexOf(q.a);
+    } else {
+      const slots = free.map((_, i) => i);
+      const tooMany = t.last.length >= 2 && t.last[0] === t.last[1] ? t.last[0] : -1;
+      const allowed = slots.filter((x) => x !== tooMany);
+      const low = Math.min(...allowed.map((x) => t.counts[x]));
+      const best = allowed.filter((x) => t.counts[x] === low);
+      slot = best[Math.floor(rand() * best.length)];
+    }
+    t.counts[slot]++;
+    t.last = [slot, ...t.last].slice(0, 2);
+    const others = shuffle(free.filter((i) => i !== q.a), rand);
+    const p = [...others.slice(0, slot), ...(pinned.includes(q.a) ? [] : [q.a]), ...others.slice(slot)];
+    const order = [...p.slice(0, free.length), ...pinned];
+    return { ...q, o: order.map((x) => q.o[x]), a: order.indexOf(q.a), p: order };
+  });
 }
 
 export function buildMock(qs: Q[], moduleCount: number, moduleFilter: number, rand: () => number = Math.random): Q[] {

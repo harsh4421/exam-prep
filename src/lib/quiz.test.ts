@@ -184,3 +184,58 @@ test('questions without such options shuffle exactly as before, so saved option 
   assert.deepEqual(shuffleOptions(q).o, shuffleOptions({ ...q }).o);
   assert.equal(shuffleOptions(q).o.join(), FROZEN_ORDER_7);
 });
+
+// ---- Right answers spread evenly over A–D in every module, never three of one letter in a row ----
+import { arrangeOptions, legacyOrder } from './quiz';
+
+function runs(letters: number[]) {
+  let best = 0, n = 0;
+  letters.forEach((x, i) => { n = i && x === letters[i - 1] ? n + 1 : 1; best = Math.max(best, n); });
+  return best;
+}
+
+test('arrangeOptions keeps each question\'s options and its right answer, the same way every time', () => {
+  const qs = subject([40, 40]);
+  const a1 = arrangeOptions(qs), a2 = arrangeOptions(qs);
+  assert.deepEqual(a1, a2);
+  a1.forEach((s, i) => {
+    assert.equal(s.o[s.a], qs[i].o[qs[i].a]);
+    assert.deepEqual([...s.o].sort(), [...qs[i].o].sort());
+    assert.deepEqual(s.p!.map((x) => qs[i].o[x]), s.o);
+  });
+});
+
+test('arrangeOptions spreads right answers evenly in each module, at most two of a letter in a row', () => {
+  const qs = subject([57, 41, 8]).map((q, i) => ({ ...q, a: i % 2 }));
+  const out = arrangeOptions(qs);
+  for (const m of [1, 2, 3]) {
+    const letters = out.filter((q) => q.m === m).map((q) => q.a);
+    const counts = [0, 1, 2, 3].map((x) => letters.filter((y) => y === x).length);
+    assert.ok(Math.max(...counts) - Math.min(...counts) <= 1, `module ${m} counts ${counts}`);
+    assert.ok(runs(letters) <= 2, `module ${m} letters ${letters}`);
+  }
+});
+
+test('arrangeOptions keeps "all of the above" last', () => {
+  const qs = subject([12]).map((q, i) => ({ ...q, o: [q.o[0], q.o[1], q.o[2], 'All of the above'], a: i % 3 === 0 ? 3 : 0 }));
+  for (const s of arrangeOptions(qs)) assert.equal(s.o[3], 'All of the above');
+});
+
+test('real subjects show every letter as the right answer 20–30% of the time in every module', () => {
+  for (const [file, mods] of [['sepm.csv', 5], ['ml.csv', 9]] as const) {
+    const out = arrangeOptions(toQuestions(parseCSV(readFileSync(`public/subjects/${file}`, 'utf8')), mods).questions);
+    for (let m = 1; m <= mods; m++) {
+      const letters = out.filter((q) => q.m === m).map((q) => q.a);
+      for (let x = 0; x < 4; x++) {
+        const share = letters.filter((y) => y === x).length / letters.length;
+        assert.ok(share >= 0.2 && share <= 0.3, `${file} module ${m} letter ${'ABCD'[x]}: ${share}`);
+      }
+      assert.ok(runs(letters) <= 2, `${file} module ${m}`);
+    }
+  }
+});
+
+test('legacyOrder is the option order the site used before, for moving saved mock answers', () => {
+  const q = makeQ(7, 1, 2);
+  assert.deepEqual(legacyOrder(q).map((i) => q.o[i]), shuffleOptions(q).o);
+});

@@ -1,17 +1,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Subject } from '../../lib/data';
-import { buildMock, type Q } from '../../lib/quiz';
+import { buildMock, legacyOrder, type Q } from '../../lib/quiz';
 import { recordReview } from '../../lib/review';
 import { addMock, loadAnswers, loadV2, recordActivity, saveAnswer, saveSite, saveV2, type MockRecord, type MockState } from '../../lib/storage';
 import { scoreMock, timeLeft } from './mockLogic';
 
 // Runs one mock exam: start or resume, answer, flag, submit. State is saved on every change
 // so a reload (or a phone killing the tab) returns to the same question with the same answers.
+// In memory a mock's answers are shown positions; on disk they are the option's place in the file,
+// so a new option order never moves a saved answer.
+const fileOrder = (q: Q) => q.p ?? [0, 1, 2, 3];
+
+function toSaved(s: MockState, byKey: Record<string, Q>): MockState {
+  const ans = Object.fromEntries(Object.entries(s.ans).map(([k, i]) => [k, byKey[k] ? fileOrder(byKey[k])[i] : i]));
+  return { ...s, ans, orig: true };
+}
+
+function fromSaved(s: MockState, byKey: Record<string, Q>): MockState {
+  const ans = Object.fromEntries(Object.entries(s.ans).map(([k, i]) => {
+    const q = byKey[k];
+    if (!q) return [k, i];
+    const order = fileOrder(q);
+    if (s.orig) return [k, order.indexOf(i)];
+    // Saved under the old order: find the file option that sat at that place, then where it is shown now.
+    const file = order.map((_, j) => order.indexOf(j)).map((shownAt) => q.o[shownAt]);
+    return [k, order.indexOf(legacyOrder({ ...q, o: file })[i])];
+  }));
+  const { orig: _, ...rest } = s;
+  return { ...rest, ans };
+}
+
 export function useMock(subject: Subject, questions: Q[]) {
   const byKey = useMemo(() => Object.fromEntries(questions.map((q) => [q.key, q])), [questions]);
   const [state, setState] = useState<MockState | null>(() => {
     const m = loadV2(subject.id).inProgressMock;
-    return m && !m.done && m.ids.length && m.ids.every((k) => k in byKey) ? m : null;
+    return m && !m.done && m.ids.length && m.ids.every((k) => k in byKey) ? fromSaved(m, byKey) : null;
   });
   const [result, setResult] = useState<{ record: MockRecord; state: MockState } | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -24,18 +47,18 @@ export function useMock(subject: Subject, questions: Q[]) {
     if (!s) return;
     const next = fn(s);
     current.current = next;
-    saveV2(subject.id, { inProgressMock: next });
+    saveV2(subject.id, { inProgressMock: toSaved(next, byKey) });
     setState(next);
-  }, [subject.id]);
+  }, [subject.id, byKey]);
 
   const start = useCallback((moduleFilter: number) => {
     const ids = buildMock(questions, subject.modules.length, moduleFilter).map((q) => q.key);
     const s: MockState = { ids, ans: {}, flags: [], pos: 0, start: Date.now(), done: false, ...(subject.mockMinutes ? { minutes: subject.mockMinutes } : {}) };
-    saveV2(subject.id, { inProgressMock: s });
+    saveV2(subject.id, { inProgressMock: toSaved(s, byKey) });
     setResult(null);
     setNow(Date.now());
     setState(s);
-  }, [questions, subject.id, subject.modules.length, subject.mockMinutes]);
+  }, [questions, byKey, subject.id, subject.modules.length, subject.mockMinutes]);
 
   const submit = useCallback(() => {
     const s = current.current;
