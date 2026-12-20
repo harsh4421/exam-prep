@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { HashRouter, Route, Routes, useLocation } from 'react-router';
 import CrashScreen from './components/CrashScreen';
 import MotionPrefs from './components/MotionPrefs';
@@ -7,12 +8,19 @@ import SmoothCursor from './components/ui/SmoothCursor';
 import Footer from './components/Footer';
 import Splash from './components/Splash';
 import Header from './components/Header';
-import Design from './features/design/Design';
 import Home from './features/home/Home';
-import Subject from './features/subject/Subject';
-import Mock from './features/mock/Mock';
+import { loadPage } from './lib/loadPage';
 import NotFound from './features/NotFound';
 import UpdateToast from './components/UpdateToast';
+
+// Home ships with the first load; the other pages download when opened.
+const Subject = lazy(() => loadPage(() => import('./features/subject/Subject')));
+const Mock = lazy(() => loadPage(() => import('./features/mock/Mock')));
+const Design = lazy(() => loadPage(() => import('./features/design/Design')));
+
+function PageLoading() {
+  return <div role="status" aria-label="Loading" className="min-h-[60svh]" />;
+}
 
 // Full strength on the home page, a quiet whisper while studying.
 function Backdrop() {
@@ -34,6 +42,7 @@ export default function App() {
         <Backdrop />
         <Header />
         <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/s/:id" element={<Subject />} />
@@ -41,6 +50,7 @@ export default function App() {
             <Route path="/design" element={<Design />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </main>
         <Footer />
         <SmoothCursor />

@@ -6,6 +6,17 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: '/exam-prep/',
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries change rarely: keep them in their own file so a content or
+        // app update doesn't make returning students download them again.
+        advancedChunks: {
+          groups: [{ name: 'vendor', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ }],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -28,7 +39,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/quiz\.html/],
         runtimeCaching: [
@@ -37,11 +48,6 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.startsWith('/exam-prep/subjects/') || url.pathname === '/exam-prep/site.json',
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'questions' },
-          },
-          {
-            urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
-            handler: 'CacheFirst',
-            options: { cacheName: 'fonts', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
           },
         ],
       },
