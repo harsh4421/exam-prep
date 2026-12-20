@@ -11,7 +11,7 @@ const subjects: Subject[] = JSON.parse(readFileSync(resolve(dir, 'subjects.json'
 
 // Today's counts. Lower these as questions are improved; a change that raises them fails the build.
 const CEILING: Record<string, { shortExplanations: number; longestIsAnswer: number }> = {
-  sepm: { shortExplanations: 33, longestIsAnswer: 223 },
+  sepm: { shortExplanations: 30, longestIsAnswer: 163 },
   ml: { shortExplanations: 0, longestIsAnswer: 0 },
 };
 
