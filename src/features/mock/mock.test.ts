@@ -26,3 +26,9 @@ test('timeLeft counts down from mockMinutes and never goes below 0', () => {
   expect(timeLeft(0, 120_000, 1)).toBe(0);
   expect(timeLeft(0, 5_000, undefined)).toBeNull();
 });
+
+test('a timed mock records at most its time limit', () => {
+  const s: MockState = { ids: ['k1'], ans: { k1: 0 }, flags: [], pos: 0, start: 0, done: false, minutes: 30 };
+  expect(scoreMock(s, byKey, 5 * 60 * 60_000).seconds).toBe(30 * 60);
+  expect(scoreMock(s, byKey, 90_000).seconds).toBe(90);
+});

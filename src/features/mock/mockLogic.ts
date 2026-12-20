@@ -13,7 +13,7 @@ export function scoreMock(s: MockState, byKey: Record<string, Q>, now = Date.now
     t[0] += ok;
     t[1] += 1;
   }
-  return { date: localDay(date), score, total: s.ids.length, seconds: Math.max(0, Math.round((now - s.start) / 1000)), byModule };
+  return { date: localDay(date), score, total: s.ids.length, seconds: Math.min(s.minutes ? s.minutes * 60 : Infinity, Math.max(0, Math.round((now - s.start) / 1000))), byModule };
 }
 
 export function unanswered(s: MockState): number {

@@ -3,7 +3,9 @@
 
 export type Answers = Record<string, 0 | 1>;
 export type MockRecord = { date: string; score: number; total: number; seconds: number; byModule: Record<number, [number, number]> };
-export type MockState = { ids: string[]; ans: Record<string, number>; flags: string[]; pos: number; start: number; done: boolean };
+export type MockState = { ids: string[]; ans: Record<string, number>; flags: string[]; pos: number; start: number; done: boolean;
+  // Time limit fixed when the mock started; none means the timer counts up.
+  minutes?: number };
 export type V2 = { bookmarks: string[]; mocks: MockRecord[]; lastMode?: string; inProgressMock?: MockState };
 export type Site = {
   theme?: 'dark' | 'light';

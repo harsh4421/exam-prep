@@ -57,3 +57,25 @@ test('Practise my mistakes only appears when an answered question was wrong', ()
   rerender(<Result record={rec} state={{ ...unansweredOnly, ans: { [QS[0].key]: wrongPick } }} byKey={byKey} modules={['One']} onMistakes={() => {}} onNew={() => {}} />);
   expect(screen.getByRole('button', { name: 'Practise my mistakes' })).toBeInTheDocument();
 });
+
+const SAVED = () => ({ ids: QS.map((q) => q.key), ans: {}, flags: [], pos: 0, done: false });
+
+test('a timed mock counts down from the subject limit and submits itself at zero', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(url.endsWith('.json') ? JSON.stringify([{ ...SUBJECTS[0], mockMinutes: 30 }]) : CSV)));
+  localStorage.clear();
+  renderMock();
+  fireEvent.click(await screen.findByRole('button', { name: 'Start mock exam' }));
+  expect(await screen.findByRole('timer', { name: 'Time left' })).toHaveTextContent('30:00');
+  expect(loadV2('t').inProgressMock!.minutes).toBe(30);
+  saveV2('t', { inProgressMock: { ...SAVED(), start: Date.now() - 31 * 60_000, minutes: 30 } });
+  renderMock();
+  await waitFor(() => expect(loadV2('t').mocks.at(-1)?.seconds).toBe(30 * 60));
+});
+
+test('a mock started before the time limit existed keeps counting up', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(url.endsWith('.json') ? JSON.stringify([{ ...SUBJECTS[0], mockMinutes: 30 }]) : CSV)));
+  saveV2('t', { inProgressMock: { ...SAVED(), start: Date.now() - 45 * 60_000 } });
+  renderMock();
+  expect(await screen.findByRole('timer', { name: 'Time taken' })).toBeInTheDocument();
+  expect(loadV2('t').inProgressMock).toBeDefined();
+});

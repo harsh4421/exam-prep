@@ -30,12 +30,12 @@ export function useMock(subject: Subject, questions: Q[]) {
 
   const start = useCallback((moduleFilter: number) => {
     const ids = buildMock(questions, subject.modules.length, moduleFilter).map((q) => q.key);
-    const s: MockState = { ids, ans: {}, flags: [], pos: 0, start: Date.now(), done: false };
+    const s: MockState = { ids, ans: {}, flags: [], pos: 0, start: Date.now(), done: false, ...(subject.mockMinutes ? { minutes: subject.mockMinutes } : {}) };
     saveV2(subject.id, { inProgressMock: s });
     setResult(null);
     setNow(Date.now());
     setState(s);
-  }, [questions, subject.id, subject.modules.length]);
+  }, [questions, subject.id, subject.modules.length, subject.mockMinutes]);
 
   const submit = useCallback(() => {
     const s = current.current;
@@ -60,7 +60,7 @@ export function useMock(subject: Subject, questions: Q[]) {
     setState(null);
   }, [subject.id]);
 
-  const left = state ? timeLeft(state.start, now, subject.mockMinutes) : null;
+  const left = state ? timeLeft(state.start, now, state.minutes) : null;
 
   useEffect(() => {
     if (!state) return;
